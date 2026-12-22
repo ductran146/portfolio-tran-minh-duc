@@ -1,0 +1,70 @@
+---
+// Lưới thẻ: số cột giảm dần theo màn hình (desktop → ≤900px → 1 cột ở ≤640px).
+interface Props {
+	as?: "ul" | "ol" | "div";
+	/** auto: tự chia, tối đa 3 cột và luôn lấp hết chiều ngang (dự án có 2–5 bước) */
+	cols: 2 | 3 | 4 | "auto";
+	tabletCols?: 1 | 2;
+	gap?: "sm" | "md";
+	/** Cách khối phía trên khi không đứng ngay sau tiêu đề */
+	spaced?: boolean;
+}
+
+const { as: Root = "div", cols, tabletCols = 2, gap = "md", spaced = false } = Astro.props;
+---
+
+<Root class:list={["card-grid", `cols-${cols}`, `tablet-${tabletCols}`, `gap-${gap}`, { spaced }]}><slot /></Root>
+
+<style>
+	.card-grid {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		text-align: left;
+	}
+
+	.gap-sm {
+		gap: var(--space-4);
+	}
+
+	.gap-md {
+		gap: var(--space-6);
+	}
+
+	.spaced {
+		margin-top: var(--space-8);
+	}
+
+	.cols-2 {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.cols-3 {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.cols-4 {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	.cols-auto {
+		grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr));
+	}
+
+	@media (max-width: 900px) {
+		.tablet-2 {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.tablet-1 {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	@media (max-width: 640px) {
+		.card-grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

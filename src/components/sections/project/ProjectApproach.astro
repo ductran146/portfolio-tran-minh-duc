@@ -1,0 +1,136 @@
+---
+// Cách tiếp cận: lưới nguyên tắc + ví dụ minh hoạ (nếu có).
+import { type CollectionEntry } from "astro:content";
+import CardGrid from "../../CardGrid.astro";
+import InfoCard from "../../InfoCard.astro";
+import Section from "../../Section.astro";
+
+interface Props {
+	steps: CollectionEntry<"projects">["data"]["process"];
+	example?: CollectionEntry<"projects">["data"]["processExample"];
+}
+
+const { steps, example } = Astro.props;
+---
+
+<Section title="Cách tiếp cận" data-reveal>
+	<CardGrid as="ol" cols="auto">
+		{steps.map((step, i) => (
+			<InfoCard
+				rootAs="li"
+				index={String(i + 1).padStart(2, "0")}
+				title={step.title}
+			>
+				<p>{step.body}</p>
+			</InfoCard>
+		))}
+	</CardGrid>
+
+	{example && (
+		<div class="process-example">
+			<p class="process-example-heading">{example.heading}</p>
+			<ol class="mini-flow">
+				{example.steps.map((s) => (
+					<li class="mini-flow-step">
+						<span class="mini-flow-dot" aria-hidden="true"></span>
+						<div>
+							<p class="mini-flow-title">{s.title}</p>
+							<p class="mini-flow-body">{s.body}</p>
+						</div>
+					</li>
+				))}
+			</ol>
+		</div>
+	)}
+</Section>
+
+<style>
+	/* Style thẻ (nền/bo góc/tiêu đề/mô tả) giờ do component dùng chung
+	   InfoCard.astro đảm nhiệm (2026-09-24) - không viết lại CSS ở đây nữa,
+	   xem DESIGN.md để biết lịch sử các lần lệch style trước khi gộp. */
+	/* Ví dụ cụ thể - tách khỏi lưới nguyên tắc ở trên (2026-09-24) để lưới
+	   giữ được gọn/đều nhau dù ví dụ có nhiều mini-step hơn. Thẻ nền
+	   bg-soft bo góc, tự phân biệt với lưới nguyên tắc phía trên bằng nền
+	   thay vì đường kẻ - đọc như một "hộp minh hoạ" tách bạch, không phải
+	   nguyên tắc thứ 6 trong danh sách. */
+	.process-example {
+		margin-top: var(--block-sm);
+		padding: var(--block-sm);
+		border-radius: var(--radius-lg);
+		background: var(--bg-soft);
+	}
+
+	/* Cal Sans + weight 400 (2026-09-24, "text style/size chưa đúng quy
+	   định") - trước đó dùng font hệ thống in đậm (weight 600), lệch với
+	   quy tắc tiêu đề đã chốt cho InfoCard.astro (Cal Sans, weight 400). */
+	.process-example-heading {
+		margin: 0 0 var(--space-4);
+		font-family: var(--display);
+		font-weight: 400;
+		font-size: var(--text-md);
+		color: var(--ink);
+	}
+
+	/* Sub-flow minh hoạ: danh sách DỌC, mỗi mini-step một dòng, nối bằng
+	   đường kẻ mảnh bên trái qua chấm tròn - đúng ngôn ngữ hình ảnh timeline
+	   đã có ở trang Kinh nghiệm, không tạo pattern thị giác mới. Đổi từ ý
+	   tưởng xếp ngang nhiều thẻ nối mũi tên kiểu tài liệu phân tích nội bộ
+	   ("dồn quá nhiều trên 1 hàng", 2026-09-24). */
+	.mini-flow {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.mini-flow-step {
+		position: relative;
+		display: flex;
+		gap: var(--space-3);
+		padding-bottom: var(--space-4);
+	}
+
+	.mini-flow-step:last-child {
+		padding-bottom: 0;
+	}
+
+	/* Đường nối dọc: chạy từ tâm chấm này tới tâm chấm kế tiếp - dừng ở item
+	   cuối vì không có chấm nào sau nó để nối tới. */
+	.mini-flow-step:not(:last-child)::before {
+		content: "";
+		position: absolute;
+		left: 3px;
+		top: 0.85rem;
+		bottom: -0.15rem;
+		width: 1px;
+		background: var(--border);
+	}
+
+	.mini-flow-dot {
+		flex: none;
+		width: 7px;
+		height: 7px;
+		margin-top: var(--space-2);
+		border-radius: 50%;
+		background: var(--accent);
+	}
+
+	/* Cal Sans + weight 400 - cùng lý do với .process-example-heading ở
+	   trên, đồng bộ với quy tắc tiêu đề của InfoCard.astro. */
+	.mini-flow-title {
+		margin: 0;
+		font-family: var(--display);
+		font-weight: 400;
+		font-size: var(--text-sm);
+		color: var(--ink);
+	}
+
+	/* 0.95rem thay vì 0.85rem trước đó (2026-09-24, "nhỏ hơn các nội dung
+	   khác") - đồng bộ với cỡ chữ mô tả chuẩn dùng ở mọi box khác trên
+	   trang (`.info-card > p` trong InfoCard.astro). */
+	.mini-flow-body {
+		margin: var(--space-1) 0 0;
+		font-size: var(--text-sm);
+		line-height: 1.6;
+		color: var(--ink-secondary);
+	}
+</style>

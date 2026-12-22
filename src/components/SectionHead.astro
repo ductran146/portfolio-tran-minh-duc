@@ -1,0 +1,42 @@
+---
+// Đầu section lớn: tiêu đề h2 + một đoạn mô tả nhỏ ngay dưới (đặt trong slot).
+interface Props {
+	title: string;
+	/** id của h2, dùng với aria-labelledby */
+	id?: string;
+	tone?: "default" | "on-dark";
+}
+
+const { title, id, tone = "default" } = Astro.props;
+---
+
+<div class:list={["section-head", "stagger", { "on-dark": tone === "on-dark" }]} data-reveal>
+	<h2 id={id}>{title}</h2>
+	<p><slot /></p>
+</div>
+
+<style>
+	.section-head {
+		margin-bottom: var(--space-8);
+	}
+
+	h2 {
+		font-size: var(--heading-section);
+		margin: 0;
+	}
+
+	p {
+		margin: var(--space-2) 0 0;
+		color: var(--ink-secondary);
+		max-width: 60ch;
+		font-size: var(--text-sm);
+	}
+
+	.on-dark h2 {
+		color: var(--on-ink);
+	}
+
+	.on-dark p {
+		color: var(--on-ink-secondary);
+	}
+</style>

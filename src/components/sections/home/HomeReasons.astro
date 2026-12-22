@@ -1,0 +1,63 @@
+---
+// "Vì sao chọn tôi" (2026-09-18, nội dung do người dùng cung cấp) — đổi từ 3
+// luận điểm có trích dẫn nguyên văn sang 4 luận điểm tự mô tả, 2×2. Đây là NGOẠI
+// LỆ có chủ đích của nguyên tắc "bằng chứng đi trước tuyên bố" (PRODUCT.md):
+// không còn quote/cite theo từng thẻ, và link "Đọc 4 đánh giá đầy đủ →" cũng đã
+// bỏ (2026-09-18, theo yêu cầu) — bằng chứng đầy đủ vẫn có ở mục Đánh giá của
+// trang Kinh nghiệm, chỉ không còn lối tắt riêng từ khối này.
+import CardGrid from "../../CardGrid.astro";
+import InfoCard from "../../InfoCard.astro";
+import Section from "../../Section.astro";
+import SectionHead from "../../SectionHead.astro";
+
+const reasons = [
+  {
+    title: "Hiểu thiết kế lẫn nghiệp vụ",
+    body: "Hơn 15 năm làm việc với sản phẩm fintech và hệ thống doanh nghiệp giúp tôi kết nối yêu cầu kinh doanh với nhu cầu người dùng và quyết định thiết kế.",
+  },
+  {
+    title: "Tư duy ở cấp độ hệ thống",
+    body: "Tôi không chỉ thiết kế từng màn hình riêng lẻ mà tổ chức sản phẩm thành một hệ thống nhất quán, có thể sử dụng trên web, mobile và tiếp tục mở rộng.",
+  },
+  {
+    title: "Thiết kế gần với triển khai",
+    body: "Khả năng tạo prototype bằng Figma và HTML/CSS giúp tôi kiểm tra giải pháp kỹ hơn, trình bày rõ cách sản phẩm vận hành và giảm khoảng cách giữa thiết kế với phát triển.",
+  },
+  {
+    title: "Chủ động và có trách nhiệm",
+    body: "Tôi chủ động làm rõ yêu cầu, đề xuất phương án và phối hợp cùng các bên trong suốt quá trình, đồng thời giữ cam kết về chất lượng và tiến độ.",
+  },
+];
+---
+
+<Section space="lg">
+	<SectionHead title="Vì sao chọn tôi">
+		Tôi kết hợp kinh nghiệm lâu năm, khả năng hiểu nghiệp vụ, tư duy hệ thống và cách làm việc chủ động để đưa thiết kế đến gần hơn với sản phẩm thực tế.
+	</SectionHead>
+	<CardGrid cols={2} tabletCols={1}>
+		{
+			reasons.map((r, i) => (
+				<InfoCard
+					rootAs="article"
+					size="lg"
+					title={r.title}
+					class="reason stagger"
+					data-reveal
+					style={`--i: ${i}`}
+				>
+					<p>{r.body}</p>
+				</InfoCard>
+			))
+		}
+	</CardGrid>
+</Section>
+
+<style>
+	/* Style hộp (nền/bo góc/tiêu đề/nội dung) giờ do component dùng chung
+	   InfoCard.astro đảm nhiệm (2026-09-24) - không viết lại ở đây nữa để
+	   tránh lệch style với các nơi khác dùng cùng component (xem
+	   DESIGN.md). Chỉ còn quy tắc thời gian stagger riêng của trang này. */
+	:global(.js-reveal) .reason[data-reveal] {
+		transition-delay: calc(var(--i) * 90ms);
+	}
+</style>

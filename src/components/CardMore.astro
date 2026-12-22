@@ -1,0 +1,15 @@
+---
+// Dòng "Xem chi tiết →" trong thẻ mà cả thẻ đã là link (nên là span, không phải a).
+---
+
+<span class="card-more"><slot>Xem chi tiết →</slot></span>
+
+<style>
+	.card-more {
+		display: inline-block;
+		margin-top: var(--space-4);
+		font-size: var(--text-sm);
+		font-weight: 600;
+		color: var(--accent-strong);
+	}
+</style>

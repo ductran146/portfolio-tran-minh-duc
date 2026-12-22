@@ -7,6 +7,7 @@
 // trang cùng dùng lại minh hoạ nhân vật của bản trang chủ thay vì bản đơn
 // giản không minh hoạ trước đây ở trang Dự án/chi tiết dự án.
 import { localePath, resolveLocale, withBase } from "../i18n/ui";
+import Button from "./Button.astro";
 
 interface Props {
 	heading?: string;
@@ -45,7 +46,7 @@ const {
 		<h2>{heading}</h2>
 		<p class="cta-desc">{description}</p>
 	</div>
-	<a class="btn btn-primary btn-lg" href={href}>{buttonLabel}<span class="arrow">→</span></a>
+	<Button size="lg" href={href}>{buttonLabel}</Button>
 </section>
 
 <style>
@@ -55,22 +56,22 @@ const {
 	   đây; thêm rèm che từng khiến chính nền xám bị lớp che vẽ đè lên thành
 	   trắng (lỗi thật đã gặp ở trang chủ, xem lịch sử trong DESIGN.md). */
 	.cta-band {
-		--cta-gap: clamp(2.5rem, 6vw, 4rem);
+		--cta-gap: var(--block-lg);
 		margin-top: var(--cta-gap);
-		padding: 2rem clamp(1.5rem, 5vw, 3rem) 0;
+		padding: var(--space-8) var(--card-pad) 0;
 		border-radius: var(--radius-lg);
 		background: var(--bg-soft);
 		display: grid;
 		grid-template-columns: 224px minmax(0, 1fr) auto;
 		align-items: center;
-		gap: clamp(1rem, 2.5vw, 2rem);
+		gap: var(--space-6);
 	}
 
 	/* Prop `large` (trang chủ): hở hơn hẳn mức mặc định trên desktop - thu về
 	   cùng mức nhỏ trong @media (max-width: 950px) bên dưới (rule đó nằm SAU
 	   nên thắng ở cùng độ đặc hiệu khi điều kiện khớp). */
 	.cta-band-lg-gap {
-		--cta-gap: clamp(5rem, 9vw, 7rem);
+		--cta-gap: var(--space-16);
 	}
 
 	.cta-copy {
@@ -78,16 +79,16 @@ const {
 	}
 
 	.cta-band h2 {
-		font-size: clamp(1.5rem, 3vw, 2rem);
+		font-size: var(--heading-sub);
 		line-height: 1.2;
 		max-width: 24ch;
 		margin: 0;
 	}
 
 	.cta-desc {
-		margin: 0.9rem 0 0;
+		margin: var(--space-4) 0 0;
 		color: var(--ink-secondary);
-		font-size: 1rem;
+		font-size: var(--text-sm);
 		line-height: 1.6;
 	}
 
@@ -102,7 +103,7 @@ const {
 	     298.7 (cao thật) − 230 (khung) = 68.7px trồi lên khỏi khung
 	     68.7 − 32 (padding-top .cta-band) ≈ 37px trồi lên khỏi MÉP HỘP
 	   37px này LUÔN nhỏ hơn `--cta-gap` (khoảng cách với nội dung phía trên) ở
-	   mọi trang - mức nhỏ nhất là 2.5rem = 40px (trang Dự án/chi tiết, xem
+	   mọi trang - mức nhỏ nhất là 48px (`--block-lg` ≤900px; trang Dự án/chi tiết, xem
 	   `.cta-band`), mức `large` (trang chủ) còn rộng hơn nữa - nên phần trồi
 	   lên không bao giờ chạm vào nội dung phía trên, khác với lỗi trước đó
 	   (bản đầu dùng bề rộng co giãn `minmax(240px,280px)` khiến độ trồi lên
@@ -122,56 +123,16 @@ const {
 		height: auto;
 	}
 
-	.cta-band > .btn {
+	.cta-band > :global(.btn) {
 		white-space: nowrap;
-	}
-
-	.btn {
-		display: inline-flex;
-		align-items: center;
-		text-decoration: none;
-		font-weight: 600;
-		font-size: 1rem;
-		padding: 0.85rem 1.6rem;
-		border-radius: var(--radius-md);
-		/* Chỉ đổi màu khi hover (2026-09-20): không dịch chuyển, không đổi bóng. */
-		transition: background 0.35s ease, color 0.35s ease;
-	}
-
-	.btn-primary {
-		background: var(--inverse-bg);
-		color: var(--inverse-ink);
-		box-shadow: var(--shadow-sm);
-	}
-
-	.btn-primary:hover {
-		background: var(--accent-strong);
-	}
-
-	.btn-lg {
-		padding: 1rem 2rem;
-		font-size: 1.05rem;
-	}
-
-	/* Mũi tên trượt sang phải 12px khi hover (2026-09-22) - chỉ mũi tên di
-	   chuyển, nút giữ nguyên vị trí; gap mặc định với label do margin-left lo,
-	   không dựa vào khoảng trắng trong text. */
-	.arrow {
-		display: inline-block;
-		margin-left: 0.5rem;
-		transition: transform 0.3s ease;
-	}
-
-	.btn:hover .arrow {
-		transform: translateX(12px);
 	}
 
 	@media (max-width: 950px) {
 		.cta-band {
-			--cta-gap: clamp(2.5rem, 6vw, 4rem);
+			--cta-gap: var(--block-lg);
 			grid-template-columns: minmax(0, 1fr) auto;
-			padding-top: clamp(2.5rem, 7vw, 4rem);
-			padding-bottom: clamp(2.5rem, 7vw, 4rem);
+			padding-top: var(--block-lg);
+			padding-bottom: var(--block-lg);
 		}
 		.cta-character {
 			display: none;
@@ -182,7 +143,7 @@ const {
 		.cta-band {
 			grid-template-columns: 1fr;
 		}
-		.cta-band > .btn {
+		.cta-band > :global(.btn) {
 			justify-self: start;
 		}
 	}

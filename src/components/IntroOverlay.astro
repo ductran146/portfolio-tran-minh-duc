@@ -170,6 +170,9 @@ const tones: Record<string, number[]> = {
     --stage: #05100b;
     --stage-deep: #08201a;
     --mark: #0e7e5e;
+    --stage-edge: #030906;
+    --cube-face: #071a13;
+    --cube-cell: #0b2a20;
     --mint: #49e0ab;
     --paper: #eaf3ee;
     --S: 184px;
@@ -210,7 +213,7 @@ const tones: Record<string, number[]> = {
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(120% 110% at 50% 45%, var(--stage-deep) 0%, var(--stage) 60%, #030906 100%);
+    background: radial-gradient(120% 110% at 50% 45%, var(--stage-deep) 0%, var(--stage) 60%, var(--stage-edge) 100%);
     animation: dti-deep var(--T) linear both;
     pointer-events: none;
   }
@@ -357,11 +360,11 @@ const tones: Record<string, number[]> = {
     width: var(--s);
     height: var(--s);
     backface-visibility: hidden;
-    background: #071a13;
+    background: var(--cube-face);
   }
   .dt-intro .cf.ext {
     padding: 1px;
-    background: rgba(73, 224, 171, .32);
+    background: color-mix(in srgb, var(--mint) 32%, transparent);
   }
   .dt-intro .cf .cell {
     position: relative;
@@ -421,7 +424,7 @@ const tones: Record<string, number[]> = {
   }
   .dt-intro .cl {
     fill: none;
-    stroke: rgba(73, 224, 171, .42);
+    stroke: color-mix(in srgb, var(--mint) 42%, transparent);
     stroke-width: .6;
     stroke-dasharray: 3 5;
     opacity: 0;
@@ -449,7 +452,7 @@ const tones: Record<string, number[]> = {
   }
   .dt-intro .tip {
     fill: var(--mint);
-    filter: drop-shadow(0 0 6px rgba(73, 224, 171, .9));
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--mint) 90%, transparent));
     offset-rotate: 0deg;
     opacity: 0;
     animation: dti-tip var(--T) cubic-bezier(.3, 0, .3, 1) both;
@@ -475,7 +478,7 @@ const tones: Record<string, number[]> = {
     stroke-dasharray: 9 4 2 4;
   }
   .dt-intro .dim {
-    stroke: rgba(234, 243, 238, .75);
+    stroke: color-mix(in srgb, var(--paper) 75%, transparent);
     stroke-width: .8;
     fill: none;
   }
@@ -490,7 +493,7 @@ const tones: Record<string, number[]> = {
     letter-spacing: .12em;
   }
   .dt-intro .cross {
-    stroke: rgba(73, 224, 171, .8);
+    stroke: color-mix(in srgb, var(--mint) 80%, transparent);
     stroke-width: .8;
   }
   /* Chú thích hiện lệch nhau: keyframe riêng từng phần tử do JS sinh (dti-anno-N). */
@@ -543,8 +546,8 @@ const tones: Record<string, number[]> = {
   .dt-intro .left > div { --cx: 100%; --cy: 0; }
   .dt-intro .top > div { --cx: 0; --cy: 100%; }
   .dt-intro .base {
-    background: #0b2a20;
-    box-shadow: inset 0 0 0 1px rgba(73, 224, 171, .45);
+    background: var(--cube-cell);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mint) 45%, transparent);
     opacity: 0;
     animation: dti-base var(--T) linear both, dti-cut var(--T) cubic-bezier(.3, 0, .3, 1) both;
   }
@@ -561,13 +564,13 @@ const tones: Record<string, number[]> = {
     grid-template-rows: repeat(3, 1fr);
     gap: 2px;
     padding: 2px;
-    background: rgba(73, 224, 171, .32);
+    background: color-mix(in srgb, var(--mint) 32%, transparent);
     animation: dti-tex var(--T) linear both, dti-cut var(--T) cubic-bezier(.3, 0, .3, 1) both;
   }
   .dt-intro .cell {
     display: grid;
     place-items: center;
-    background: color-mix(in srgb, #0b2a20, var(--mint) calc(var(--tone, 10) * 1%));
+    background: color-mix(in srgb, var(--cube-cell), var(--mint) calc(var(--tone, 10) * 1%));
     color: var(--mint);
   }
   .dt-intro .cell .icon {
@@ -752,9 +755,9 @@ const tones: Record<string, number[]> = {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: .5rem;
+    gap: var(--space-2);
     color: var(--ink-faint);
-    font-size: .8rem;
+    font-size: var(--text-xs);
     letter-spacing: .04em;
     white-space: nowrap;
     opacity: 0;
@@ -794,13 +797,13 @@ const tones: Record<string, number[]> = {
     right: max(1.25rem, env(safe-area-inset-right));
     display: inline-flex;
     align-items: center;
-    padding: .5rem .95rem;
-    border: 1px solid rgba(234, 243, 238, .16);
-    border-radius: 999px;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid color-mix(in srgb, var(--paper) 16%, transparent);
+    border-radius: var(--radius-pill);
     background: transparent;
-    color: rgba(234, 243, 238, .55);
+    color: color-mix(in srgb, var(--paper) 55%, transparent);
     font: inherit;
-    font-size: .8rem;
+    font-size: var(--text-xs);
     font-weight: 500;
     letter-spacing: .02em;
     cursor: pointer;
@@ -810,11 +813,11 @@ const tones: Record<string, number[]> = {
   }
   .dt-intro .skip:hover {
     color: var(--paper);
-    border-color: rgba(234, 243, 238, .4);
+    border-color: color-mix(in srgb, var(--paper) 40%, transparent);
   }
   .dt-intro .skip .arrow {
     display: inline-block;
-    margin-left: .5rem;
+    margin-left: var(--space-2);
     transition: transform .3s ease;
   }
   .dt-intro .skip:hover .arrow {

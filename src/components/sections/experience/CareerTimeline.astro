@@ -1,0 +1,370 @@
+---
+// `era` KHÔNG còn dùng để chọn cảnh minh hoạ (2026-09-18: panel bên phải đổi
+// sang minh hoạ "cây" cố định — từ 2026-09-19 là <img> trỏ thẳng tới
+// public/images/tree-stroke-8-animated.svg — không còn đổi theo mốc thời gian
+// đang đọc). Giữ nguyên field này trong dữ liệu vì nó vẫn mô tả đúng giai đoạn
+// nghề nghiệp, phòng khi cần dùng lại sau này; chỉ không còn nơi nào đọc giá
+// trị của nó. `from`/`to` chỉ là năm rút từ `range`, dùng cho con số lớn trong
+// panel — không phải dữ liệu mới.
+import Section from "../../Section.astro";
+import { withBase } from "../../../i18n/ui";
+
+const experience = [
+  {
+    range: "T12/2019 - Hiện tại",
+    from: 2019,
+    to: null,
+    current: true,
+    role: "Senior UI Designer",
+    company: "Difisoft Vietnam JSC",
+    era: "fintech",
+    lines: [
+      "Phối hợp với Product Owner thiết kế UI, tương tác cho sản phẩm fintech",
+      "Nghiên cứu người dùng, xây dựng user flow, định hướng UX cho mobile & web",
+      "Thiết kế landing page và banner marketing",
+    ],
+  },
+  {
+    range: "T4/2014 - T12/2019",
+    from: 2014,
+    to: 2019,
+    current: false,
+    role: "Lead of Design",
+    company: "CAIA Technology and Communications JSC",
+    era: "brand",
+    lines: [
+      "Dẫn dắt đội thiết kế giao diện website, banner, hình ảnh cho nhiều khách hàng",
+      "Xây dựng hệ thống nhận diện thương hiệu: logo, brochure, danh thiếp, brand guideline",
+    ],
+  },
+  {
+    range: "T4/2012 - T4/2014",
+    from: 2012,
+    to: 2014,
+    current: false,
+    role: "Web & Graphic Designer",
+    company: "Hurasoft JSC",
+    era: "web",
+    lines: [
+      "Chỉ đạo sản xuất thiết kế giao diện web và tài sản hình ảnh cho khách hàng",
+      "Thực hiện ấn phẩm nhận diện thương hiệu",
+    ],
+  },
+  {
+    range: "T10/2009 - T4/2012",
+    from: 2009,
+    to: 2012,
+    current: false,
+    role: "Web & Graphic Designer",
+    company: "Finalstyle Company Limited",
+    era: "graphic",
+    lines: [
+      "Thiết kế giao diện website, banner quảng cáo, tài sản hình ảnh",
+      "Xây dựng bộ nhận diện thương hiệu, prototype và mockup tương tác",
+    ],
+  },
+];
+---
+
+<Section title="Kinh nghiệm làm việc" titleGap="lg" titleReveal>
+	<div class="timeline-layout">
+		<!-- Timeline "đọc theo cuộn": một đường accent tô dần theo vị trí cuộn
+		     (scaleY), chấm và nội dung của từng mốc chỉ hiện khi đường tô đi
+		     qua. Không dùng data-reveal chung: ở đây cần mốc nào cuộn tới mới
+		     hiện mốc đó, kể cả khi cả bốn mốc đã nằm trong viewport. -->
+		<ol class="timeline" id="timeline">
+			<span class="timeline-fill" aria-hidden="true"></span>
+			{
+				experience.map((job, i) => (
+					<li class="timeline-item" data-era={i}>
+						<div class="timeline-marker" aria-hidden="true">
+							<span class={`dot ${job.current ? "dot-current" : ""}`} />
+						</div>
+						<div class="timeline-content">
+							<span class="timeline-range tabular">{job.range}</span>
+							<h3>
+								{job.role} - {job.company}
+								{job.current && <span class="pill">Hiện tại</span>}
+							</h3>
+							<ul>
+								{job.lines.map((line, k) => (
+									<li style={`--k: ${k}`}>{line}</li>
+								))}
+							</ul>
+						</div>
+					</li>
+				))
+			}
+		</ol>
+
+		<!-- Panel dính bên phải: minh hoạ "cây" (câu chữ
+		     bên dưới đã bỏ 2026-12-22 theo yêu cầu). Cây là <img> trỏ THẲNG tới
+		     file public/images/tree-stroke-8-animated.svg (bản sao y nguyên của
+		     images/tree-stroke-8-animated.svg) — animation, keyframes, chu kỳ
+		     15s đều nằm trong file, chạy được trong <img>; không component,
+		     không JS, không sửa file (yêu cầu người dùng). <source> reduced-
+		     motion trỏ bản tĩnh tree-stroke-8.svg (cùng 8 path, không
+		     animation): media query TRONG SVG-as-image chỉ nhận cài đặt cấp
+		     OS/trình duyệt, còn <source media> do trang đánh giá nên chắc ở
+		     mọi nguồn. width/height = viewBox để giữ chỗ, không nhảy layout.
+		     alt rỗng vì trang trí. -->
+		<aside class="era-panel">
+			<picture>
+				<source media="(prefers-reduced-motion: reduce)" srcset={withBase("/images/tree-stroke-8.svg")} type="image/svg+xml" />
+				<img
+					class="tree-figure"
+					src={withBase("/images/tree-stroke-8-animated.svg")}
+					width="585"
+					height="586"
+					alt=""
+					decoding="async"
+				/>
+			</picture>
+		</aside>
+	</div>
+</Section>
+
+<script>
+	// Timeline đọc theo cuộn. Một "đường ngang hiện tại" nằm ở 60% chiều cao
+	// viewport (đủ thấp để mốc đầu — nằm ~500px dưới mép trên khi mới tải —
+	// hiện ngay, không để trống dưới tiêu đề); đường accent tô từ đầu timeline
+	// tới đường đó (scaleY), mốc nào có đầu mốc nằm trên đường đó thì đã "đọc
+	// tới": chấm sáng, nội dung hiện, panel bên phải đổi sang năm + cảnh của
+	// mốc đó. Chỉ transform/opacity.
+	function initTimeline() {
+		(window as any).__timelineUpdate = undefined;
+		const tl = document.getElementById("timeline");
+		if (!tl) return;
+		const fill = tl.querySelector<HTMLElement>(".timeline-fill");
+		const items = Array.from(tl.querySelectorAll<HTMLElement>(".timeline-item"));
+		const panel = document.querySelector<HTMLElement>(".era-panel");
+		const eraEls = panel ? Array.from(panel.querySelectorAll<HTMLElement>("[data-era]")) : [];
+		const indexEl = document.getElementById("era-index");
+		const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		let active = -1;
+
+		function setActive(i: number) {
+			if (i === active) return;
+			active = i;
+			for (const el of eraEls) el.classList.toggle("is-active", Number(el.dataset.era) === i);
+			if (indexEl) indexEl.textContent = String(i + 1).padStart(2, "0");
+		}
+
+		function update() {
+			const rect = tl!.getBoundingClientRect();
+			const anchor = window.innerHeight * 0.6;
+			const p = Math.min(1, Math.max(0, (anchor - rect.top) / rect.height));
+			if (fill) fill.style.transform = `scaleY(${reduce ? 1 : p})`;
+			let reached = 0;
+			items.forEach((item, i) => {
+				const hit = reduce || item.getBoundingClientRect().top <= anchor;
+				item.classList.toggle("is-reached", hit);
+				if (hit) reached = i;
+			});
+			setActive(reached);
+		}
+
+		(window as any).__timelineUpdate = update;
+		update();
+	}
+
+	if (!(window as any).__timelineBound) {
+		(window as any).__timelineBound = true;
+		const run = () => (window as any).__timelineUpdate?.();
+		window.addEventListener("scroll", run, { passive: true });
+		window.addEventListener("resize", run);
+	}
+	// after-swap: DOM mới đã vào, ảnh trạng thái mới chưa chụp → tính ngay để mốc
+	// đang trong viewport hiện đủ trong crossfade. page-load: chạy lại cho chắc
+	// (font/ảnh có thể đổi chiều cao). Hàm idempotent nên gọi hai lần vô hại.
+	document.addEventListener("astro:after-swap", initTimeline);
+	document.addEventListener("astro:page-load", initTimeline);
+	initTimeline();
+</script>
+
+<style>
+	.timeline-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr);
+		gap: var(--block-lg);
+		align-items: start;
+	}
+
+	.timeline {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		position: relative;
+	}
+
+	.timeline::before {
+		content: "";
+		position: absolute;
+		left: 5px;
+		top: 6px;
+		bottom: 6px;
+		width: 1px;
+		background: var(--border);
+	}
+
+	/* Đường accent tô dần theo cuộn, đè lên đường ray xám. */
+	.timeline-fill {
+		position: absolute;
+		left: 5px;
+		top: 6px;
+		bottom: 6px;
+		width: 1px;
+		background: var(--accent);
+		transform: scaleY(0);
+		transform-origin: top;
+	}
+
+	.timeline-item {
+		display: grid;
+		grid-template-columns: 12px 1fr;
+		gap: var(--space-6);
+		padding-bottom: var(--space-8);
+	}
+
+	.timeline-item:last-child {
+		padding-bottom: 0;
+	}
+
+	.timeline-marker {
+		position: relative;
+	}
+
+	.dot {
+		display: block;
+		width: 11px;
+		height: 11px;
+		border-radius: 50%;
+		background: var(--border);
+		/* Căn chấm vào giữa dòng ngày: dịch vị trí, không phải khoảng cách. */
+		position: relative;
+		top: 6px;
+		transition: background 0.4s var(--ease-smooth), box-shadow 0.4s var(--ease-smooth);
+	}
+
+	/* Chấm sáng khi đường tô đi qua (JS gắn .is-reached). Không JS: chấm của
+	   mốc hiện tại vẫn sáng như cũ để trang không mất tín hiệu. */
+	.timeline-item.is-reached .dot,
+	:global(html:not(.js-reveal)) .dot-current {
+		background: var(--accent);
+		box-shadow: var(--ring-accent);
+	}
+
+	/* Nội dung mốc: ẩn cho tới khi cuộn tới, và vào theo TỪNG LỚP (2026-09-21):
+	   khoảng thời gian (0ms, 0.5s) → tiêu đề (90ms, 0.6s) → từng dòng gạch đầu
+	   (220ms + k×110ms, 0.7s) — không hiện cả cụm một lần. Chỉ dưới .js-reveal
+	   để không JS vẫn đọc được đầy đủ. Khối .timeline-content tự nó không fade. */
+	:global(.js-reveal) .timeline-content > *,
+	:global(.js-reveal) .timeline-content li {
+		opacity: 0;
+		transform: translateY(10px);
+		transition:
+			opacity var(--ld, 0.6s) var(--ease-smooth) var(--lt, 0ms),
+			transform var(--ld, 0.6s) var(--ease-smooth) var(--lt, 0ms);
+	}
+
+	:global(.js-reveal) .timeline-content > ul {
+		/* <ul> chỉ là hộp chứa; từng <li> mới là lớp. */
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+
+	:global(.js-reveal) .timeline-range {
+		--lt: 0ms;
+		--ld: 0.5s;
+	}
+
+	:global(.js-reveal) .timeline-content h3 {
+		--lt: 90ms;
+		--ld: 0.6s;
+	}
+
+	:global(.js-reveal) .timeline-content li {
+		--lt: calc(220ms + var(--k, 0) * 110ms);
+		--ld: 0.7s;
+	}
+
+	:global(.js-reveal) .timeline-item.is-reached .timeline-content > *,
+	:global(.js-reveal) .timeline-item.is-reached .timeline-content li {
+		opacity: 1;
+		transform: none;
+	}
+
+	.timeline-range {
+		font-size: var(--text-sm);
+		color: var(--ink-faint);
+		font-weight: 600;
+	}
+
+	.timeline-content h3 {
+		font-family: var(--sans);
+		font-size: var(--text-md);
+		font-weight: 700;
+		margin: var(--space-1) 0 var(--space-3);
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		flex-wrap: wrap;
+	}
+
+	.pill {
+		font-size: var(--text-xs);
+		font-weight: 600;
+		background: var(--accent-tint);
+		color: var(--accent-strong);
+		padding: var(--space-1) var(--space-2);
+		border-radius: var(--radius-pill);
+	}
+
+	.timeline-content ul {
+		margin: 0;
+		padding-left: var(--space-4);
+		color: var(--ink-secondary);
+	}
+
+	.timeline-content li {
+		margin-bottom: var(--space-1);
+	}
+
+	/* ---- Panel năm + cảnh minh hoạ (dính bên phải timeline) ---- */
+	/* Không còn thẻ nền/shadow bọc ngoài (2026-09-18) — cây nằm trực tiếp
+	   trên nền trang, .era-panel chỉ lo việc sticky. */
+	.era-panel {
+		position: sticky;
+		top: 6rem;
+	}
+
+	/* Cây = <img> trỏ thẳng file public/images/tree-stroke-8-animated.svg
+	   (2026-09-19). Hệ quả của việc dùng <img> thay vì SVG inline: (1) màu nét
+	   cố định #0e7e5e trong file, KHÔNG nhận var(--accent) → dark mode sáng
+	   nét lên bằng filter trên chính <img> (không đụng file); (2) không thể
+	   dừng animation khi cuộn khỏi viewport như bản component cũ — trình
+	   duyệt tự tiết chế animation ngoài màn hình, chấp nhận. */
+	.tree-figure {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	:global(html[data-theme="dark"]) .tree-figure {
+		/* #0e7e5e × 1.6 ≈ rgb(22,202,150) — sát --accent dark #3fc296. */
+		filter: brightness(1.6);
+	}
+
+	@media (max-width: 900px) {
+		.timeline-layout {
+			grid-template-columns: 1fr;
+		}
+
+		/* Một cột: cây xếp dưới timeline, bỏ sticky. */
+		.era-panel {
+			position: static;
+			margin-top: var(--block-md);
+		}
+	}
+</style>

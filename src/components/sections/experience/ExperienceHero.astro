@@ -1,0 +1,78 @@
+---
+// Đầu trang Kinh nghiệm: chữ bên trái, minh hoạ quy trình 4 bước bên phải.
+import ProcessStack from "../../ProcessStack.astro";
+import SectionLabel from "../../SectionLabel.astro";
+
+---
+
+<!-- Hero hai cột (2026-09-19): chữ bên trái, bên phải là minh hoạ quy trình
+     4 bước (ProcessStack: 4 ảnh render 3D xếp tầng, animation lặp). Minh
+     hoạ thuần trang trí (aria-hidden trong component) — lede đã kể đủ
+     "từ phân tích nghiệp vụ đến UI, design system và prototype". -->
+<header class="page-head">
+	<div class="page-head-copy">
+		<SectionLabel data-reveal>Kinh nghiệm & Chuyên môn</SectionLabel>
+		<!-- Tiêu đề do người dùng đặt (2026-09-19); ý "chuyên sâu fintech" chuyển
+		     xuống lede theo yêu cầu, lede viết lại cho liền mạch. -->
+		<h1 data-reveal>15+ năm kinh nghiệm thiết kế sản phẩm số</h1>
+		<p class="lede" data-reveal>
+			Với kinh nghiệm chuyên sâu trong fintech, tôi giúp đội ngũ đi từ phân tích nghiệp vụ đến UI,
+			design system và prototype để tạo ra sản phẩm dễ sử dụng, nhất quán và sẵn sàng phát triển.
+		</p>
+	</div>
+	<div class="page-head-visual">
+		<ProcessStack />
+	</div>
+</header>
+
+<style>
+	/* Hero hai cột (2026-09-19): cùng nhịp lưới với hero trang chủ (chữ rộng
+	   hơn ảnh, canh giữa theo chiều dọc). ≤900px xếp một cột, minh hoạ nằm
+	   DƯỚI chữ (khác trang chủ) để tiêu đề trang vẫn đọc trước. */
+	.page-head {
+		display: grid;
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+		gap: var(--block-md);
+		align-items: center;
+		padding-block: var(--block-sm);
+	}
+
+	.page-head-copy {
+		max-width: 60ch;
+	}
+
+	/* Căn giữa chữ theo SÂN KHẤU ảnh chứ không theo cả cột phải (2026-09-19,
+			   theo yêu cầu): cột phải = sân khấu + chú giải 4 bước bên dưới, nên
+			   align-items:center đẩy tâm chữ thấp hơn tâm ảnh đúng nửa chiều cao chú
+			   giải. Bù bằng margin-bottom trên khối chữ đúng bằng chiều cao chú giải
+			   (ProcessStack đo thật và đặt --ps-legend-h trên <html>, kể cả khi chú
+			   giải đổi 2 cột ↔ 1 cột; 4.75rem là dự phòng khi chưa có JS) → tâm chữ
+			   trùng tâm sân khấu. Chỉ áp dụng khi hai cột (≤900px xếp dọc). */
+	@media (min-width: 901px) {
+		.page-head-copy {
+			margin-bottom: var(--ps-legend-h, var(--space-16));
+		}
+	}
+
+	@media (max-width: 900px) {
+		.page-head {
+			grid-template-columns: 1fr;
+		}
+
+		.page-head-visual {
+			max-width: 480px;
+		}
+	}
+
+	h1 {
+		font-size: var(--heading-section);
+		line-height: 1.15;
+	}
+
+	.lede {
+		max-width: var(--measure);
+		font-size: var(--text-md);
+		color: var(--ink-secondary);
+		margin: var(--space-6) 0 0;
+	}
+</style>

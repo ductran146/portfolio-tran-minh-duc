@@ -1,0 +1,139 @@
+---
+// Thẻ có icon: ô icon + tiêu đề + mô tả. Luôn là <li> trong CardGrid (ul/ol).
+// Thẻ chỉ có chữ, không icon thì dùng InfoCard.
+import type { ComponentProps } from "astro/types";
+import IconTile from "./IconTile.astro";
+
+interface Props {
+	icon: ComponentProps<typeof IconTile>["name"];
+	title: string;
+	body: string;
+	/** Vị trí trong lưới, quyết định độ trễ hiện dần */
+	order: number;
+	/** raised: thẻ trắng nổi · tool: thẻ trắng, icon trung tính và lộ màu hãng khi hover
+	    · soft: hộp ngang nền nhạt · glass: ô kính có số thứ tự trên mảng tối */
+	variant?: "raised" | "tool" | "soft" | "glass";
+}
+
+const { icon, title, body, order, variant = "raised" } = Astro.props;
+const host = variant === "tool" ? "brand-hover-host" : "icon-hover-host";
+---
+
+<li class:list={["feature-card", variant, host, "stagger"]} data-reveal style={`--i: ${order}`}>
+	{
+		variant === "soft" ? (
+			<>
+				<IconTile name={icon} size="lg" />
+				<div>
+					<h3>{title}</h3>
+					<p>{body}</p>
+				</div>
+			</>
+		) : (
+			<>
+				<div class="top">
+					<IconTile name={icon} size={variant === "glass" ? "md" : "lg"} tone={variant === "glass" ? "on-dark" : variant === "tool" ? "muted" : "accent"} />
+					{variant === "glass" && (
+						<span class="num tabular" aria-hidden="true">{String(order + 1).padStart(2, "0")}</span>
+					)}
+				</div>
+				<h3>{title}</h3>
+				<p>{body}</p>
+			</>
+		)
+	}
+</li>
+
+<style>
+	.feature-card {
+		padding: var(--space-6);
+		border-radius: var(--radius-lg);
+		transition:
+			background 0.3s var(--ease-smooth),
+			border-color 0.3s var(--ease-smooth),
+			box-shadow 0.3s var(--ease-smooth),
+			transform 0.3s var(--ease-smooth);
+	}
+
+	:global(.js-reveal) .feature-card[data-reveal] {
+		transition-delay: calc(var(--i) * 100ms);
+	}
+
+	h3 {
+		font-size: var(--text-md);
+		line-height: 1.25;
+		margin-bottom: var(--space-2);
+	}
+
+	p {
+		margin: 0;
+		color: var(--ink-secondary);
+		font-size: var(--text-sm);
+	}
+
+	.top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: var(--space-4);
+	}
+
+	.raised,
+	.tool {
+		background: var(--surface);
+		box-shadow: var(--shadow-md);
+	}
+
+	.raised:hover,
+	.tool:hover {
+		box-shadow: var(--shadow-lg);
+		transform: translateY(-3px);
+	}
+
+	.tool:hover :global(.icon-tile) {
+		background: var(--accent-tint);
+		color: var(--accent);
+	}
+
+	.soft {
+		display: flex;
+		gap: var(--space-6);
+		align-items: flex-start;
+		background: var(--bg-soft);
+	}
+
+	.soft:hover {
+		background: var(--surface);
+		box-shadow: var(--shadow-md);
+		transform: translateY(-3px);
+	}
+
+	/* Ô kính: blur nền để vệt sáng logo đi sau ô thành quầng mờ thay vì nét sắc. */
+	.glass {
+		background: var(--ink-surface-faint);
+		border: 1px solid var(--ink-surface);
+		-webkit-backdrop-filter: blur(12px);
+		backdrop-filter: blur(12px);
+	}
+
+	.glass:hover {
+		background: var(--ink-surface);
+		border-color: var(--ink-surface-hover);
+	}
+
+	.glass h3 {
+		color: var(--on-ink);
+	}
+
+	.glass p {
+		color: var(--on-ink-secondary);
+	}
+
+	.num {
+		font-family: var(--display);
+		font-size: var(--text-xl);
+		line-height: 1;
+		color: var(--on-ink);
+		opacity: 0.18;
+	}
+</style>

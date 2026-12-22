@@ -1,0 +1,66 @@
+---
+// Bài toán nghiệp vụ: các bước của luồng, kèm câu chốt (hub) nếu có.
+import { type CollectionEntry } from "astro:content";
+import CardGrid from "../../CardGrid.astro";
+import InfoCard from "../../InfoCard.astro";
+import Section from "../../Section.astro";
+
+interface Props {
+	flows: CollectionEntry<"projects">["data"]["flows"];
+	hub?: string | null;
+}
+
+const { flows, hub } = Astro.props;
+
+// Mỗi bước là string (dự án đơn giản) hoặc { step, detail } - chuẩn hoá về một dạng.
+const items = flows.map((f) => (typeof f === "string" ? { step: f, detail: undefined } : f));
+---
+
+<Section title="Bài toán nghiệp vụ" space="sm" align="center" data-reveal>
+	<CardGrid cols={3} gap="sm">
+		{items.map((f, i) => (
+			<InfoCard index={String(i + 1).padStart(2, "0")} title={f.step} as="span">
+				{f.detail && <p>{f.detail}</p>}
+			</InfoCard>
+		))}
+	</CardGrid>
+	{hub && (
+		<>
+			<div class="flow-connector" aria-hidden="true"></div>
+			<div class="flow-hub">{hub}</div>
+		</>
+	)}
+</Section>
+
+<style>
+	/* Style thẻ (nền/bo góc/tiêu đề/mô tả) giờ do component dùng chung
+	   InfoCard.astro đảm nhiệm (2026-09-24) - không viết lại CSS ở đây nữa,
+	   xem DESIGN.md để biết lịch sử các lần lệch style trước khi gộp. */
+	.flow-connector {
+		width: 1px;
+		height: 2rem;
+		background: var(--border);
+		margin: var(--space-1) auto;
+	}
+
+	/* Giữ 1 dòng, không xuống dòng (2026-09-24) - bỏ max-width cố định
+	   30rem từng khiến câu dài bị ngắt dòng giữa chừng. Cho phép wrap lại
+	   ở màn hẹp (xem @media 640px bên dưới) để không tràn ngang trên
+	   mobile. */
+	.flow-hub {
+		display: inline-block;
+		padding: var(--space-4) var(--space-6);
+		border-radius: var(--radius-md);
+		background: var(--accent-tint);
+		color: var(--accent-strong);
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
+	@media (max-width: 640px) {
+		.flow-hub {
+			max-width: 100%;
+			white-space: normal;
+		}
+	}
+</style>

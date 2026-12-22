@@ -1,0 +1,29 @@
+---
+// Nền tảng — tách riêng khỏi 3 mục chuyên môn (theo yêu cầu 2026-09-18). Hai mục
+// này lấy từ danh sách kỹ năng trong CV (Mobile App Design, Web Responsive
+// Design); mô tả ghép từ các dòng kinh nghiệm đã có — không thêm năng lực mới.
+// Mục Web Responsive viết lại 2026-09-20 để không lặp nguyên văn "token,
+// component dùng chung cho web và mobile" đã có ở "Design System đa nền tảng".
+import CardGrid from "../../CardGrid.astro";
+import FeatureCard from "../../FeatureCard.astro";
+import Section from "../../Section.astro";
+
+const platforms = [
+  {
+    icon: "mobile",
+    title: "Mobile App Design",
+    body: "Thiết kế giao diện và tương tác ứng dụng di động cho sản phẩm fintech, đi từ user flow và định hướng UX đến màn hình hoàn thiện.",
+  },
+  {
+    icon: "responsive",
+    title: "Web Responsive Design",
+    body: "Thiết kế web hiển thị nhất quán trên mọi cỡ màn hình: bố cục, lưới và trạng thái tương tác được tính cho desktop lẫn tablet, nối liền với bản mobile.",
+  },
+] as const;
+---
+
+<Section title="Nền tảng" titleGap="lg" titleReveal divider={false} cover="page">
+	<CardGrid as="ul" cols={2}>
+		{platforms.map((c, i) => <FeatureCard variant="soft" icon={c.icon} title={c.title} body={c.body} order={i} />)}
+	</CardGrid>
+</Section>

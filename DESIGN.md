@@ -14,7 +14,7 @@ colors:
 typography:
   display:
     fontFamily: "Cal Sans, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "clamp(2.25rem, 4.6vw, 3.7rem)"
+    fontSize: "2.875rem"
     fontWeight: 400
     lineHeight: 1.05
     letterSpacing: "-0.02em"
@@ -25,12 +25,12 @@ typography:
     lineHeight: 1.2
   body:
     fontFamily: "ui-sans-serif, system-ui, sans-serif"
-    fontSize: "17px"
+    fontSize: "0.9375rem"
     fontWeight: 400
     lineHeight: 1.6
   label:
     fontFamily: "ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.85rem"
+    fontSize: "0.75rem"
     fontWeight: 600
 rounded:
   xs: "4px"
@@ -39,16 +39,20 @@ rounded:
   lg: "22px"
   pill: "999px"
 spacing:
-  sm: "0.75rem"
-  md: "1.5rem"
-  lg: "2.5rem"
-  xl: "4rem"
+  "1": "0.25rem"
+  "2": "0.5rem"
+  "3": "0.75rem"
+  "4": "1rem"
+  "6": "1.5rem"
+  "8": "2rem"
+  "12": "3rem"
+  "16": "4rem"
 components:
   button-primary:
     backgroundColor: "{colors.ink}"
     textColor: "#ffffff"
     rounded: "{rounded.md}"
-    padding: "0.85rem 1.6rem"
+    padding: "0.75rem 1.5rem"
   button-primary-hover:
     backgroundColor: "{colors.accent-strong}"
   button-ghost:
@@ -59,7 +63,7 @@ components:
     backgroundColor: "{colors.accent-tint}"
     textColor: "{colors.accent-strong}"
     rounded: "{rounded.pill}"
-    padding: "0.4rem 0.9rem"
+    padding: "0.25rem 0.75rem"
 ---
 
 # Design System: Trần Minh Đức — Portfolio
@@ -120,12 +124,16 @@ Bảng màu sáng, hạn chế: nền trắng/xám nhạt, một mực chữ ch�
 **Cal Sans chỉ có một weight (400).** Mọi phần tử dùng `--display` phải đặt `font-weight: 400`; để nguyên bold mặc định của `h1/h2/h3` sẽ khiến trình duyệt *giả lập* nét đậm và chữ bị nhoè. `h1, h2, h3` trong `global.css` đã đặt sẵn `font-weight: 400`; các heading dùng font nội dung (`var(--sans)`) thì tự khai báo lại weight của mình.
 
 ### Hierarchy
-- **Display** (Cal Sans 400, `clamp(2.25rem, 4.6vw, 3.7rem)`, line-height 1.08): tiêu đề hero mỗi trang.
-- **Headline** (Cal Sans 400, `1.5–2.6rem`): tiêu đề section, tên dự án.
-- **Body** (400, `17px`/1.6): đoạn mô tả, testimonial. Đo tối đa `66ch`.
-- **Label** (600, `0.78–0.94rem`): nút, thẻ kỹ năng, nhãn phụ, ngày tháng.
+**Thang cỡ chữ (2026-12-22):** tỉ lệ 1,25 tính từ 15px, khai báo trong `global.css`: `--text-xs` 12 · `--text-sm` 15 · `--text-md` 19 · `--text-lg` 24 · `--text-xl` 30 · `--text-2xl` 37 · `--text-3xl` 46px, cộng `--text-ornament` 96px chỉ cho nét trang trí mờ. Mọi `font-size` chỉ dùng các biến này; không ghi số trực tiếp, không `clamp()`. Tiêu đề co theo màn hình bằng biến vai trò `--heading-display/page/section/sub`, nhảy bậc ở 900px và 560px. Các cỡ chữ cụ thể còn ghi ở mục Components bên dưới là lịch sử, thang này là chuẩn.
+
+- **Display** (Cal Sans 400, `--heading-display` / `--heading-page`: 46px, 37px ≤900px, `--heading-page` 30px ≤560px): tiêu đề hero mỗi trang.
+- **Headline** (Cal Sans 400, 24–37px): tiêu đề section, tên dự án.
+- **Body** (400, 15px/1.6; đoạn dẫn 19px): đoạn mô tả, testimonial. Đo tối đa `66ch`.
+- **Label** (600, 12px; nút và menu 15px): nút, thẻ kỹ năng, nhãn phụ, ngày tháng.
 
 ## Layout
+
+**Thang khoảng cách (2026-12-22):** bội số của 4, khai báo trong `global.css`: `--space-1` 4 · `--space-2` 8 · `--space-3` 12 · `--space-4` 16 · `--space-6` 24 · `--space-8` 32 · `--space-12` 48 · `--space-16` 64px. Mọi padding/margin/gap chỉ dùng các biến này; không ghi số trực tiếp, không `clamp()`. Khoảng cách co theo màn hình dùng biến vai trò `--gutter`, `--card-pad`, `--block-sm/md/lg`, `--inline-gap`, nhảy bậc ở 900px và 560px. Ngoại lệ: `auto`, kỹ thuật tràn mép `calc(50% - 50vw)`, `.sr-only`, dịch tâm chấm/đường trong ProcessStack và ThemeCompare, khe 1–2px của khối Rubik trong IntroOverlay. Chữ nằm trong hình vẽ (sơ đồ luồng, nhãn kích thước ở intro, `30cqw` ở khung mockup) co theo hình nên không theo thang chữ. Các số khoảng cách còn ghi ở mục Components bên dưới là lịch sử, thang này là chuẩn.
 
 Site nhiều trang (`/`, `/du-an`, `/kinh-nghiem`, `/lien-he`), cột nội dung tối đa 1160px căn giữa (trang Liên hệ hẹp hơn có chủ đích: 900px). Footer dùng cùng 1160px để canh lề thẳng với nội dung. Header **sticky** (`position: sticky; top: 0`), trong suốt-mờ (backdrop-blur), tồn tại xuyên suốt điều hướng (`transition:persist="site-header"` — id **phải tường minh**, id tự sinh khác nhau giữa các trang nên Astro không ghép được và header bị render lại; xem mục Chuyển trang) — không render lại khi chuyển trang. **Lưu ý:** `html`/`body` phải dùng `overflow-x: clip`, **không** dùng `hidden` — `hidden` biến chúng thành scroll container và làm sticky mất tác dụng (đã từng mắc lỗi này). (Thanh tiến trình cuộn 2px từng neo dưới header đã **bỏ** 2026-09-19 theo yêu cầu người dùng — markup `.progress-rail`, JS `updateRail` và listener scroll đều đã gỡ.) Nhịp section rộng rãi (`padding-block` 2.5–4.5rem), phân chia bằng đường viền `border` mảnh. Responsive gãy chính ở `640px` và `720px`/`780px` tuỳ layout (grid 2 cột → 1 cột; ≤720px ẩn nav ngang trong header → menu chuyển xuống **bottom nav** cố định đáy, xem Components › Bottom nav).
 
@@ -142,17 +150,44 @@ Có shadow mềm, nhiều lớp — khác với hệ thống phẳng tuyệt đ�
 - **shadow-md** (`0 8px 24px rgba(18,24,21,.06), 0 2px 6px rgba(18,24,21,.04)`): hover, thẻ dự án.
 - **shadow-lg** (`0 24px 48px rgba(18,24,21,.08), 0 4px 12px rgba(18,24,21,.04)`): khối nổi bật, dùng dè sẻn.
 
+- **ring-accent / ring-band**: vòng sáng quanh chấm mốc, chấm bước.
+- **drop-figure / drop-stack / drop-cursor**: bóng `filter` cho hình cắt nền; `drop-stack` có giá trị riêng ở dark.
+
+Màu cố định không đổi theo theme cũng là biến: `--logo-plate`, `--window-close/minimize/zoom`. Màu chỉ dùng trong intro và khung so sánh Light/Dark là biến nội bộ của `IntroOverlay` và `ThemeCompare` (`--tc-*`).
+
 ### Named Rules
 **The Soft Depth Rule.** Shadow luôn mềm, nhiều lớp, không bao giờ cứng/offset lớn. Dùng để gợi ý tương tác (hover) nhiều hơn là trang trí tĩnh.
 
 ## Shapes
 
-Bo góc vừa phải, nhất quán theo 4 cấp: `xs` (4px, chi tiết nhỏ bên trong mockup hero — thẻ số liệu, nút, icon tab, đầu cột chart), `sm` (8px, nút nhỏ/nav CTA), `md` (14px, thẻ/plate/input), `lg` (22px, khối nổi bật/CTA band). Thẻ kỹ năng và pill trạng thái dùng bo góc tối đa (999px).
+Bo góc vừa phải, nhất quán theo 4 cấp: `xs` (4px, chi tiết nhỏ bên trong mockup hero — thẻ số liệu, nút, icon tab, đầu cột chart), `sm` (8px, nút nhỏ/nav CTA), `md` (14px, thẻ/plate/input), `lg` (22px, khối nổi bật/CTA band). Thẻ kỹ năng và pill trạng thái dùng `pill` (999px). Ngoại lệ: hình tròn `50%` và bo góc theo % của khung điện thoại trong mockup.
 
 ### Named Rules
 **The Moderate Radius Rule.** Không góc vuông tuyệt đối (như hệ thống cũ), không bo tròn quá mức kiểu đồ chơi. Bo góc luôn theo 1 trong 4 cấp đã định nghĩa (4/8/14/22px).
 
 ## Components
+
+> **Component dùng chung (2026-12-22)** — dùng lại chúng, không viết lại class trong từng trang; cần kiểu mới thì thêm biến thể vào component. Tên file trang (`index.astro`, `kinh-nghiem.astro`…) nhắc trong các mục lịch sử bên dưới nay trỏ tới component section tương ứng.
+>
+> **Cấu trúc:** `src/components/` là khối dùng chung · `components/layout/` là khung site · `components/sections/<trang>/` là từng section · `src/pages/` chỉ ghép section và truyền dữ liệu.
+>
+> | Component | Biến thể / prop chính | Dùng cho |
+> |---|---|---|
+> | `layout/SiteHeader`, `SiteFooter`, `BottomNav` | mục menu lấy từ `src/i18n/nav.ts` | Khung chung mọi trang |
+> | `PageMain` | `layout` flow / centered | Khung nội dung 1160px |
+> | `Section` | `title`, `space`, `divider`, `align`, `cover` | Mọi section thường |
+> | `SectionHead`, `SectionTitle` | `tone`; `gap` xs / sm / lg | Đầu section |
+> | `SectionLabel` | `tone` default / on-dark, `gap` sm / lg | Nhãn in hoa đầu khối |
+> | `Band`, `BandScope`, `BandLogo` | dải tối: ghim và logo nét | Mảng tràn mép |
+> | `InfoList` | `items`, `layout` columns / rows | Khối thông tin nhãn + giá trị |
+> | `InfoCard` | `size` md / lg, `index`, `as`, `rootAs` | Thẻ nội dung đánh số |
+> | `FeatureCard` | `variant` raised / tool / soft / glass | Thẻ có icon |
+> | `IconTile` | `size`, `tone` | Ô icon |
+> | `CardGrid` | `cols` 2 / 3 / 4 / auto, `tabletCols`, `gap` | Lưới thẻ |
+> | `ContactCard`, `CtaBand` | | Thẻ liên hệ, khối kêu gọi cuối trang |
+> | `Button`, `ArrowLink`, `CardMore` | `size` md / lg; `variant` text / soft | Nút chính, link phụ, dòng "Xem chi tiết" trong thẻ |
+> | `Tag`, `TagList` | `variant` neutral / surface / accent / demo | Thẻ phân loại |
+> | `PlateLabel` | | Nhãn ô ảnh chờ cập nhật |
 
 ### Buttons
 - **Primary:** nền `ink`, chữ trắng, bo góc `md` (14px); hover **chỉ đổi màu** nền sang `accent-strong` — **không nâng, không đổi bóng** (bỏ `translateY(-2px)` + `shadow-md` hover 2026-09-20 theo yêu cầu "button không động khi hover, chỉ animate chuyển màu"). Thẻ/card (featured plate, project card, contact card) vẫn được nổi nhẹ khi hover — quy tắc này chỉ áp cho nút.
@@ -300,13 +335,7 @@ Trang chủ giữ **hai** phương án hero visual dưới dạng component; đ�
 - **Safari + `astro dev` (2026-09-19, người dùng thấy "chỉ vẽ đoạn ngắn rồi dừng"):** WebKit CÓ chạy CSS animation trong SVG-as-image (đã đo trên bản build tĩnh: chạy đúng), nhưng ở `astro dev` toolbar quét `<img>` khiến WebKit tải ảnh lần hai (đo được 2 response) và SVG image bị đóng băng ở khung đầu. Chặn `dev-toolbar/entrypoint.js` → chạy lại, 1 lần tải. Vì vậy `astro.config.mjs` đặt `devToolbar: { enabled: false }` — chỉ ảnh hưởng dev. Lưu ý khi test: dev server trả 403 cho ảnh nếu gọi từ origin khác (Vite chặn cross-site) và trả 404 HTML nếu Accept là text/html — test SVG phải mở cùng origin hoặc dùng server tĩnh trên `dist/`.
 - **Hệ quả của `<img>` (chấp nhận có chủ đích):** (1) màu nét không nhận `var(--accent)` → dark mode sáng nét lên bằng `filter: brightness(1.6)` trên `.tree-figure` (`#0e7e5e`×1.6 ≈ rgb(22,202,150), sát `--accent` dark `#3fc296`) — không đụng file; (2) không dừng animation khi cuộn khỏi viewport như bản component cũ — trình duyệt tự tiết chế animation của ảnh ngoài màn hình.
 - **⚠️ Từng bị ẩn hoàn toàn trên mobile (bug đã sửa 2026-09-21, người dùng phát hiện):** `.era-panel` (khối bọc cây + câu trích dẫn, `position: sticky` cạnh timeline ở desktop) có `display: none` ở `≤900px` từ một quyết định CŨ hơn — hồi đó panel còn hiển thị thêm mốc năm/cảnh minh hoạ nên coi là "thuần trang trí, nhường chỗ cho nội dung" khi màn hẹp. Từ khi mốc năm/cảnh bị bỏ (2026-09-18, "không cần thể hiện mốc thời gian"), panel CHỈ CÒN cây + câu trích dẫn của người dùng — không còn là trang trí thuần, mà là nội dung thật — nhưng dòng `display: none` cũ không được gỡ theo, nên toàn bộ hiệu ứng cây + câu biến mất trên mobile suốt từ đó tới khi phát hiện. Đã sửa: bỏ `display: none`, panel hiện lại xếp dưới cùng timeline trong 1 cột (`.timeline-layout` đã về `grid-template-columns: 1fr` ở breakpoint này); đồng thời đổi `position: sticky` → `static` (sticky không còn ý nghĩa khi panel đã ở cuối cột thay vì đứng cạnh timeline đang cuộn) và thêm `margin-top` tách với mốc kinh nghiệm cuối. `.tree-figure { width: 100% }` sẵn có nên tự vừa khung mobile, không cần sửa gì thêm.
-- **Câu dưới cây (`.tree-caption`, người dùng soạn):** "Cây luôn hướng tới ánh sáng và phát triển, / tôi luôn tìm cách học hỏi và hoàn thiện." Hai vế xếp hai dòng (`0.875rem` / `1rem`), cả câu **weight thường, `--ink-secondary`**; chỉ 5 cụm từ khoá `.tc-k` (Cây · phát triển · tôi · học hỏi · hoàn thiện) ở trạng thái cuối là `600` + `--ink`. Từ khoá đánh dấu bằng `*...*` trong `treeCaptionLines` (frontmatter, dấu câu ngay sau `*` đóng dính vào từ), parse lúc build thành `--i` (thứ tự từ), `--k` (thứ tự cụm) và `--kf` (vị trí tâm cụm trong dòng theo tỉ lệ ký tự 0..1 — CSS không đo được toạ độ chữ; trên font tỉ lệ, sai số đo được ≤0.02 so với vị trí thật). Dấu mở ngoặc kép mờ `.tc-quote` (“, font display 2.75rem, `--ink-faint` 55%) đứng ngay trên câu — cùng họ `.tm-mark` ở Testimonials nhưng nhỏ, báo "đây là câu nói"; thay cho gạch accent trước đó. Mỗi `.tc-line` `width: fit-content; margin-inline: auto` để vệt sáng chạy đúng trên bề rộng chữ. `max-width: 32ch`, canh giữa, nhỏ hơn nội dung chính để không cạnh tranh với cột timeline.
-- **Hiệu ứng câu (CSS thuần, dùng `data-reveal` sẵn có; nhịp lần 3 2026-09-19 — thêm vệt sáng + dấu ngoặc):** hai pha nối tiếp, mọi mốc là biến trên `.tree-caption` (`--tc-start 400ms`, `--tc-step 180ms`, `--tc-in 1.2s`, `--tc-n` = số từ đặt inline, `--tc-end` tự tính, `--tc-sweep-dur 2.4s`, `--tc-bold-in 0.8s`):
-  - *Pha 1 — hiện:* dấu ngoặc mờ fade lên 0.9s trước; từng từ mờ→nét (`opacity` + `blur 6px` + `translateY 0.3em`, 1.2s, trễ `400ms + i×180ms`), TẤT CẢ trông như weight thường → câu hiện xong ≈4.7s.
-  - *Pha 2 — vệt sáng trong chữ + nhấn:* sau `--tc-end + 300ms`, một vệt sáng chạy trái→phải qua dòng 1 rồi dòng 2, **chỉ hiện bên trong nét chữ** (yêu cầu "mask trong text"). Cách làm — không dùng `background-clip: text` (các span con tự có màu + lớp phủ từ khoá nên không clip được): `.tc-line::after` là dải gradient nằm TRÊN chữ (`z-index 1`) với `mix-blend-mode: lighten` (theme sáng, `--tc-shine` = accent pha 45% trắng) / `darken` (theme tối, `--tc-shine` = accent) — kênh-max/min với nền trả về đúng nền (vô hình), với nét chữ trả về màu vệt. Hai điều kiện bắt buộc, đều đã vấp: (1) nền phải nằm TRONG nhóm blend → `.tc-line` tự tô `background: var(--bg)` + `isolation: isolate` (`width: fit-content` nên không thấy khác nền trang); (2) hộp dải sáng KHÔNG được thò ra ngoài hộp dòng (phần thò ra blend với "không gì" → hiện nguyên màu, đã thấy ở theme tối khi dùng `translateX`) → hộp `inset: 0` cố định, vệt di chuyển bằng `background-position-x 100%→0%` trên ảnh gradient `background-size: 300%` (vệt ở giữa ảnh → tâm vệt đi từ −0.5W tới +1.5W, qua bề rộng chữ trong nửa giữa hành trình 25%→75%, vệt rộng 30% dòng). `@keyframes tc-sweep` mỗi dòng 2.4s, `--l` = chỉ số dòng → `--tc-sweep-delay`. Mỗi cụm từ khoá **crossfade** thường→đậm 0.8s `ease-in-out` với mốc `--tc-bold-delay = sweep-delay + (0.25 + 0.5·kf)·dur − bold-in/2`, tức ôm đúng lúc tâm vệt đi tới nó → thứ tự tự nhiên theo chiều đọc Cây → phát triển → tôi → học hỏi → hoàn thiện, xong ≈9.5s. Đã đo tâm vệt so với tâm cụm: 5.6s vệt 0.06/"Cây" 0.05 (crossfade 0.44) · 6.6s vệt 0.89/"phát triển" 0.80–0.94 (0.43) · 8.0s vệt 0.06/"tôi" 0.03 · 8.5s vệt 0.48/"học hỏi" 0.48–0.58 (0.64) · 9.0s vệt 0.90/"hoàn thiện" 0.77–0.93 (0.41).
-  - *Vì sao crossfade chứ không transition `font-weight`:* `font-weight` chỉ nội suy trên variable font (SF Pro có, Segoe UI/Roboto tĩnh không) và với ease nhanh vẫn trông như nhảy — người dùng đã thấy "bold đậm luôn". Cách làm: mỗi `.tc-k` là HAI lớp chồng khít — chữ thật trong span **đậm + `--ink`** (giữ layout ở bề rộng đậm từ đầu → khi đậm lên KHÔNG đẩy chữ bên cạnh, đã đo width từng từ khoá không đổi suốt hiệu ứng) và `::before { content: attr(data-w) }` **thường + `--ink-secondary`** phủ lên, canh giữa. Trước mốc: span `color: transparent`, phủ `opacity: 1`; sau mốc: span hiện màu, phủ ẩn, cùng một nhịp → mượt trên mọi font. `data-w` đặt lúc build cho từ khoá.
-  - Khối `<p>` tự nó không fade (ghi đè `[data-reveal]` chung như hero). `.tc-k` phải khai báo lại CẢ cụm `transition` (shorthand ghi đè toàn bộ) — 3 thuộc tính hiện dùng `--tc-delay`, `color` dùng `--tc-bold-delay`; `::before` có transition `opacity` riêng cùng delay. Reduced-motion → chữ hiện ngay, dấu ngoặc đứng sẵn, từ khoá đậm sẵn, phủ ẩn, vệt sáng `animation: none` (global `*{animation-duration:.001ms}` cũng đã snap về keyframe cuối = ẩn). Không JS (không `.js-reveal`) → trạng thái cuối, không vệt sáng.
-  - Lưu ý đo: dev server sau `npm i` từng phục vụ CSS cũ qua HMR — phải restart (xoá `.vite`/`.astro`) mới đo đúng. Sau SPA nav câu nằm dưới fold (top ≈1124px ở viewport 1000) và hiện đúng khi cuộn tới.
+- **Câu dưới cây — ĐÃ BỎ (2026-12-22, theo yêu cầu).** Panel chỉ còn hình cây; markup, CSS và hiệu ứng chữ đã gỡ.
 - **Lịch sử (để khỏi làm lại):** bản 2026-09-18/19 là component `TreeIllustration.astro` inline SVG với animation tự tính (63 path `tree-stroke-2.svg`, rồi 28 path `tree-animated-ok.svg`) + IntersectionObserver play/pause — đã XOÁ theo yêu cầu "dùng trực tiếp file, không component, không JS". Bài học kỹ thuật vẫn đúng nếu có ngày quay lại inline: không gộp nhiều subpath vào một `d` (trình duyệt reset pha dash ở mỗi `M`); `@keyframes` không nhận `var()` ở mốc %; QA timing animation nhiều phần tử bằng Web Animations API `currentTime` thay vì `waitForTimeout`; global `*{animation-duration:.001ms!important}` cần ghi đè `animation: none` khi keyframe 100% là trạng thái vô hình.
 
 ### Cách tôi làm việc — section quy trình 4 bước (nền tối, thay dải công cụ 2026-09-20)
@@ -459,7 +488,7 @@ Tiêu đề "Cùng trao đổi về sản phẩm bạn đang muốn xây dựng 
 ### Trang Liên hệ — rút gọn để vừa 1 màn hình (2026-09-22, theo yêu cầu "trang chỉ có thông tin liên hệ")
 - **Tiêu đề rút ngắn còn một câu:** "Cùng trao đổi về dự án của bạn." — bỏ hẳn đoạn `.lede` phụ (câu "Hãy chia sẻ ngắn gọn bài toán…" không còn trên trang; nội dung "24 giờ"/lời mời vẫn không có ở đây theo quyết định 2026-09-22 phía trên, không đổi).
 - **Layout canh giữa theo chiều cao màn hình:** `main` đổi từ padding cố định lớn sang `min-height: calc(100dvh - var(--header-h)); display:flex; flex-direction:column; justify-content:center` — toàn bộ hero + 4 thẻ liên hệ nằm gọn, canh giữa dọc trong đúng phần viewport còn lại dưới header (footer trôi ngay dưới fold, không cần hiện cùng màn hình vì không phải nội dung chính của trang). Padding/gap mọi cấp (hero, `.contact-grid`, `.contact-card`) đều giảm xuống mức tối thiểu còn đọc thoải mái để tổng chiều cao vừa các màn hình laptop phổ biến (~800–900px); màn hình rất thấp hoặc mobile xếp 1 cột 4 thẻ vẫn có thể cần cuộn nhẹ — chấp nhận được, không phải mục tiêu tuyệt đối.
-- **`--header-h`** (định nghĩa ở `src/styles/global.css`, 72px desktop / 61px ≤560px) dùng để trừ đúng chiều cao header sticky khi tính `min-height`, tái dùng biến đã có sẵn cho mục đích tương tự (`.process` sticky ở trang chủ/Kinh nghiệm) thay vì hard-code số mới.
+- **`--header-h`** (định nghĩa ở `src/styles/global.css`, 69px desktop / 57px ≤560px) dùng để trừ đúng chiều cao header sticky khi tính `min-height`, tái dùng biến đã có sẵn cho mục đích tương tự (`.process` sticky ở trang chủ/Kinh nghiệm) thay vì hard-code số mới.
 
 ### Intro mở đầu trang chủ — `IntroOverlay.astro` (2026-10-03, chốt sau 14 bản demo)
 - **Vì sao có:** người dùng muốn một màn mở đầu từ logo "thể hiện được UX/UI designer" (yêu cầu 2026-10-02). Ba kịch bản demo (A khối lập phương / B mosaic / C pixel) làm thành file HTML riêng ở `project/motion-demo/` (gitignore) + artifact; chốt **A** sau nhiều vòng sửa. Demo luôn làm TRƯỚC khi đụng vào site (thói quen của người dùng).

@@ -34,7 +34,7 @@ const { href, label = "Tải trên App Store" } = Astro.props;
 <style>
 	.app-store-badge {
 		display: inline-flex;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		/* Nút chuẩn hoá của Apple: chỉ nổi nhẹ khi hover, không đổi hình dạng -
 		   cùng tinh thần "button chỉ đổi trạng thái nhẹ" với .btn trong hệ thống. */
 		transition: opacity 0.35s ease;

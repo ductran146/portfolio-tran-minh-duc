@@ -1,0 +1,24 @@
+---
+// Công cụ hỗ trợ: SECTION RIÊNG ngay sau mảng tối (tách 2026-09-20 để hai nhóm
+// nội dung có phân cấp rõ; trước là một hàng nhỏ cuối box tối). 4 card cùng
+// chiều cao, icon lớn. Mặc định trung tính (icon xám trên tile bg-soft); hover
+// mới lộ màu: card là .brand-hover-host nên mark Figma/Photoshop tự tô màu hãng
+// theo Icon.astro, icon nét (code/sparkle) sang accent. ChatGPT/Claude không
+// còn là hai năng lực riêng — gộp thành "AI-assisted workflow".
+import Band from "../../Band.astro";
+import CardGrid from "../../CardGrid.astro";
+import FeatureCard from "../../FeatureCard.astro";
+
+const supportTools = [
+  { icon: "figma", name: "Figma", body: "Thiết kế UI, xây dựng component, design system và prototype tương tác." },
+  { icon: "code", name: "HTML/CSS", body: "Kiểm tra responsive, trạng thái giao diện và tạo prototype gần với sản phẩm thật." },
+  { icon: "photoshop", name: "Photoshop", body: "Xử lý hình ảnh, tài sản đồ họa và nội dung trực quan cho sản phẩm." },
+  { icon: "sparkle", name: "AI-assisted workflow", body: "Hỗ trợ phân tích yêu cầu, khám phá phương án và kiểm tra tính nhất quán trong quá trình thiết kế." },
+] as const;
+---
+
+<Band tone="page" space="md" aria-label="Công cụ hỗ trợ">
+	<CardGrid as="ul" cols={4}>
+		{supportTools.map((c, i) => <FeatureCard variant="tool" icon={c.icon} title={c.name} body={c.body} order={i} />)}
+	</CardGrid>
+</Band>

@@ -1,0 +1,107 @@
+---
+// Màn hình & ghi chú: ảnh khổ lớn xếp dọc, chú thích có số.
+import { Image } from "astro:assets";
+import { type CollectionEntry } from "astro:content";
+import PlateLabel from "../../PlateLabel.astro";
+import Section from "../../Section.astro";
+
+interface Props {
+	items: CollectionEntry<"projects">["data"]["gallery"];
+	projectTitle: string;
+}
+
+const { items, projectTitle } = Astro.props;
+---
+
+<Section title="Màn hình & ghi chú" titleReveal>
+	<!-- Mỗi slide 2048×1280 đã có chữ giải thích bên trong; chú thích dưới
+	     ảnh là bản tóm lược để người đọc lướt nhanh và để screen reader đọc. -->
+	<ol class="gallery">
+		{items.map((g, i) => (
+			<li class="gallery-item" data-reveal>
+				<figure>
+					{/* Khung chờ ảnh (2026-10-05): cùng tỉ lệ 16:10 với slide thật nên khi thêm ảnh bố cục không nhảy. */}
+					{g.src ? (
+						<Image
+							src={g.src}
+							alt={g.caption ?? `${projectTitle} - màn hình ${i + 1}`}
+							widths={[720, 1200, 1600]}
+							sizes="(max-width: 1160px) 100vw, 1064px"
+							format="webp"
+							quality={82}
+							loading="lazy"
+						/>
+					) : (
+						<div class="gallery-placeholder" role="img" aria-label={`Ảnh sẽ cập nhật: ${g.caption ?? projectTitle}`}>
+							<PlateLabel />
+						</div>
+					)}
+					{g.caption && (
+						<figcaption>
+							<span class="gallery-index tabular" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+							<span>{g.caption}</span>
+						</figcaption>
+					)}
+				</figure>
+			</li>
+		))}
+	</ol>
+</Section>
+
+<style>
+	.gallery {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: var(--block-md);
+	}
+
+	.gallery figure {
+		margin: 0;
+	}
+
+	.gallery img {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-md);
+		background: var(--bg-soft);
+	}
+
+	.gallery-placeholder {
+		aspect-ratio: 16 / 10;
+		display: flex;
+		align-items: flex-start;
+		justify-content: flex-end;
+		padding: var(--space-4);
+		border-radius: var(--radius-lg);
+		background: var(--bg-soft);
+		box-shadow: var(--shadow-md);
+	}
+
+	.gallery figcaption {
+		display: flex;
+		gap: var(--space-3);
+		align-items: baseline;
+		max-width: var(--measure);
+		margin-top: var(--space-4);
+		font-size: var(--text-sm);
+		line-height: 1.6;
+		color: var(--ink-secondary);
+	}
+
+	.gallery-index {
+		flex: none;
+		font-family: var(--display);
+		font-size: var(--text-md);
+		color: var(--accent);
+	}
+
+	@media (max-width: 900px) {
+		.gallery figcaption {
+			margin-top: var(--space-3);
+		}
+	}
+</style>

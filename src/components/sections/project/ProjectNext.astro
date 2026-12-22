@@ -1,0 +1,55 @@
+---
+// Lối sang dự án kế tiếp.
+import { type CollectionEntry } from "astro:content";
+import { localePath, resolveLocale } from "../../../i18n/ui";
+
+interface Props {
+	entry: CollectionEntry<"projects">;
+}
+
+const { entry } = Astro.props;
+const l = (p: string) => localePath(resolveLocale(Astro.currentLocale), p);
+---
+
+<a class="next-project" href={l(`/du-an/${entry.id}`)} data-reveal>
+	<span class="next-label">Dự án tiếp theo</span>
+	<span class="next-title">{entry.data.title} →</span>
+</a>
+
+<style>
+	.next-project,
+	.next-project * {
+		text-decoration: none;
+	}
+
+	.next-project {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--space-2);
+		padding: var(--space-6) 0;
+		border-top: 1px solid var(--border);
+		border-bottom: 1px solid var(--border);
+		margin-bottom: var(--block-md);
+		transition: opacity 0.25s var(--ease-smooth);
+	}
+
+	.next-project:hover {
+		opacity: 0.7;
+	}
+
+	.next-label {
+		font-size: var(--text-xs);
+		font-weight: 600;
+		color: var(--ink-faint);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+
+	.next-title {
+		font-family: var(--display);
+		font-size: var(--text-lg);
+		color: var(--ink);
+	}
+</style>

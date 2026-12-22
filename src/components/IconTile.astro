@@ -1,0 +1,56 @@
+---
+// Ô vuông bo góc chứa icon có chuyển động. Trang trí → aria-hidden.
+import type { ComponentProps } from "astro/types";
+import Icon from "./Icon.astro";
+
+interface Props {
+	name: ComponentProps<typeof Icon>["name"];
+	size?: "md" | "lg";
+	/** accent: nền accent nhạt · muted: trung tính · on-dark: trên mảng tối */
+	tone?: "accent" | "muted" | "on-dark";
+}
+
+const { name, size = "md", tone = "accent" } = Astro.props;
+---
+
+<span class:list={["icon-tile", `size-${size}`, tone]} aria-hidden="true">
+	<Icon name={name} size={size === "lg" ? 28 : 24} class="icon-anim" />
+</span>
+
+<style>
+	.icon-tile {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		border-radius: var(--radius-md);
+	}
+
+	.size-md {
+		width: 48px;
+		height: 48px;
+	}
+
+	.size-lg {
+		width: 64px;
+		height: 64px;
+	}
+
+	.accent {
+		background: var(--accent-tint);
+		color: var(--accent-strong);
+	}
+
+	.muted {
+		background: var(--bg-soft);
+		color: var(--ink-secondary);
+		transition:
+			color 0.3s var(--ease-smooth),
+			background-color 0.3s var(--ease-smooth);
+	}
+
+	.on-dark {
+		background: var(--ink-surface);
+		color: var(--band-accent);
+	}
+</style>

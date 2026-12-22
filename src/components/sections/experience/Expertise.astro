@@ -1,0 +1,32 @@
+---
+// Nội dung 3 mục chuyên môn (người dùng cung cấp 2026-09-20, viết lại để nói
+// "có gì" — lĩnh vực/loại sản phẩm — không trùng với "cách làm" ở section quy
+// trình phía trên; mục AI cũ đã hoà vào hàng "Công cụ hỗ trợ").
+import CardGrid from "../../CardGrid.astro";
+import FeatureCard from "../../FeatureCard.astro";
+import Section from "../../Section.astro";
+
+const expertise = [
+  {
+    icon: "chart",
+    title: "Fintech & sản phẩm nhiều dữ liệu",
+    body: "Thiết kế sản phẩm chứng khoán, giao dịch tài chính và dashboard có mật độ thông tin cao; tổ chức dữ liệu để người dùng theo dõi và thực hiện tác vụ chính xác hơn.",
+  },
+  {
+    icon: "layers",
+    title: "Hệ thống vận hành doanh nghiệp",
+    body: "Thiết kế sản phẩm phục vụ nhiều vai trò, quy trình và trạng thái; chuyển nghiệp vụ vận hành thành trải nghiệm rõ ràng và dễ sử dụng.",
+  },
+  {
+    icon: "tokens",
+    title: "Design System đa nền tảng",
+    body: "Xây dựng token, component, variant và responsive pattern dùng chung, giúp web và mobile duy trì tính nhất quán khi sản phẩm mở rộng.",
+  },
+] as const;
+---
+
+<Section title="Chuyên môn" titleGap="lg" titleReveal divider={false} cover="soft">
+	<CardGrid as="ul" cols={3}>
+		{expertise.map((c, i) => <FeatureCard icon={c.icon} title={c.title} body={c.body} order={i} />)}
+	</CardGrid>
+</Section>

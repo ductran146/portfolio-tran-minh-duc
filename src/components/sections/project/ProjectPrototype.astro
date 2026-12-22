@@ -1,0 +1,60 @@
+---
+// Nhúng bản dựng thật để thao tác ngay trên trang.
+import Section from "../../Section.astro";
+import SectionLabel from "../../SectionLabel.astro";
+
+interface Props {
+	url: string;
+	projectTitle: string;
+}
+
+const { url, projectTitle } = Astro.props;
+---
+
+<Section data-reveal>
+	<SectionLabel gap="lg">Dashboard</SectionLabel>
+	<p class="prototype-lede">
+		Xem và thao tác trực tiếp trên bản dựng thật ngay bên dưới, hoặc
+		{" "}
+		<a href={url} target="_blank" rel="noopener noreferrer">mở toàn màn hình ↗</a>.
+	</p>
+	<div class="prototype-frame">
+		<iframe
+			src={url}
+			title={`Prototype tương tác - ${projectTitle}`}
+			loading="lazy"
+		></iframe>
+	</div>
+</Section>
+
+<style>
+	.prototype-lede {
+		max-width: var(--measure);
+		margin: 0 0 var(--space-6);
+		color: var(--ink-secondary);
+	}
+
+	.prototype-lede a {
+		color: var(--accent-strong);
+		font-weight: 600;
+	}
+
+	/* Cao hơn hẳn tỉ lệ 16:10 (2026-09-24, yêu cầu) - ở bề rộng cột nội dung
+	   thật (~1100px), 16:10 chỉ cho ~690px; nội dung dashboard cần cuộn
+	   nhiều hơn một ảnh nên nâng hẳn min/preferred/max lên một mức rõ rệt
+	   thay vì tính theo tỉ lệ ảnh. */
+	.prototype-frame {
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: var(--shadow-md);
+		background: var(--bg-soft);
+		height: clamp(480px, 78vh, 860px);
+	}
+
+	.prototype-frame iframe {
+		display: block;
+		width: 100%;
+		height: 100%;
+		border: 0;
+	}
+</style>

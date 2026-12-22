@@ -1,0 +1,90 @@
+---
+// Mảng tràn hết chiều ngang màn hình, nội dung vẫn nằm trong cột --page-max.
+// tone="dark": mảng tối có logo nét (luôn tối ở cả hai theme) và GHIM dưới header
+// để khối đứng sau trượt lên che. Đặt dải và khối đứng ngay sau trong <BandScope>.
+import type { HTMLAttributes } from "astro/types";
+import BandLogo from "./BandLogo.astro";
+
+interface Props extends HTMLAttributes<"section"> {
+	tone?: "dark" | "page";
+	space?: "md" | "lg";
+	/** Đệm dưới, mặc định bằng `space` */
+	spaceEnd?: "md" | "lg";
+}
+
+const { tone = "dark", space = "lg", spaceEnd = space, class: className, ...rest } = Astro.props;
+const dark = tone === "dark";
+---
+
+<section
+	{...rest}
+	class:list={["band", dark ? "band-dark" : "band-page", className]}
+	style={`--band-pt: var(--block-${space}); --band-pb: var(--block-${spaceEnd})`}
+	data-band-pin={dark ? "" : undefined}
+>
+	{dark && <BandLogo />}
+	<div class="band-inner"><slot /></div>
+</section>
+
+<script>
+	// Đo chiều cao dải → --band-h để CSS quyết định ghim theo mép trên hay mép dưới.
+	// data-band-bound: không gắn hai lần khi after-swap và page-load cùng gọi.
+	function initBandPin() {
+		document.querySelectorAll<HTMLElement>("[data-band-pin]").forEach((band) => {
+			if (band.dataset.bandBound) return;
+			band.dataset.bandBound = "1";
+			const publish = () => band.style.setProperty("--band-h", `${Math.ceil(band.offsetHeight)}px`);
+			publish();
+			if ("ResizeObserver" in window) new ResizeObserver(publish).observe(band);
+			else window.addEventListener("resize", publish);
+		});
+	}
+	document.addEventListener("astro:after-swap", initBandPin);
+	document.addEventListener("astro:page-load", initBandPin);
+	initBandPin();
+</script>
+
+<style>
+	/* Tràn mép bằng margin âm theo 50vw; html/body đã overflow-x: clip (clip KHÔNG
+	   tạo scroll container nên sticky vẫn chạy). */
+	.band {
+		width: 100vw;
+		margin-left: calc(50% - 50vw);
+		padding: var(--band-pt) var(--gutter) var(--band-pb);
+	}
+
+	.band-inner {
+		position: relative;
+		max-width: calc(var(--page-max) - 2 * var(--gutter));
+		margin-inline: auto;
+	}
+
+	.band-page {
+		position: relative;
+		z-index: 1;
+		background: var(--bg);
+	}
+
+	/* Ghim dưới header (2026-09-21): mép trên dải chạm đáy header thì đứng lại, khối
+	   sau trượt lên che dần. Nếu dải CAO HƠN phần viewport còn lại (tablet, mobile)
+	   thì ghim theo mép dưới: top âm = 100dvh − chiều cao dải (− bottom nav trên
+	   mobile), để người đọc luôn cuộn hết dải rồi nó mới đứng lại. Không JS → mặc
+	   định 9999px → top rất âm → dải không ghim, cuộn như thường. */
+	.band-dark {
+		position: sticky;
+		top: min(var(--header-h), calc(100vh - var(--bnav-h, 0px) - var(--band-h, 9999px)));
+		top: min(var(--header-h), calc(100dvh - var(--bnav-h, 0px) - var(--band-h, 9999px)));
+		z-index: 0;
+		isolation: isolate;
+		overflow: hidden;
+		background: var(--band-bg);
+		color: var(--on-ink);
+	}
+
+	/* Mobile có bottom nav cố định che mép dưới viewport → trừ vào mốc ghim. */
+	@media (max-width: 720px) {
+		.band-dark {
+			--bnav-h: calc(var(--space-16) + env(safe-area-inset-bottom, 0px));
+		}
+	}
+</style>

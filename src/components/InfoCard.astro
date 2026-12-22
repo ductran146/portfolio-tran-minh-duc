@@ -34,34 +34,34 @@ const { index, title, as: Tag = "h3", rootAs: Root = "div", size = "md", class: 
 
 <style>
 	.info-card {
-		padding: 1.25rem;
+		padding: var(--space-6);
 		border-radius: var(--radius-lg);
 		background: var(--bg-soft);
 	}
 
 	.info-card-lg {
-		padding: 1.75rem 1.5rem;
+		padding: var(--space-6) var(--space-6);
 	}
 
 	.info-card-index {
 		display: block;
 		font-family: var(--display);
-		font-size: 1.6rem;
+		font-size: var(--text-lg);
 		color: var(--accent);
-		margin-bottom: 0.6rem;
+		margin-bottom: var(--space-2);
 	}
 
 	.info-card-title {
 		display: block;
 		font-family: var(--display);
 		font-weight: 400;
-		font-size: 1.05rem;
-		margin: 0 0 0.5rem;
+		font-size: var(--text-md);
+		margin: 0 0 var(--space-2);
 	}
 
 	.info-card-lg .info-card-title {
-		font-size: 1.25rem;
-		margin-bottom: 0.75rem;
+		font-size: var(--text-md);
+		margin-bottom: var(--space-3);
 	}
 
 	/* Chọn direct-child thay vì bọc thêm div body - giữ nguyên cấu trúc phẳng
@@ -70,11 +70,11 @@ const { index, title, as: Tag = "h3", rootAs: Root = "div", size = "md", class: 
 	.info-card > :global(p) {
 		margin: 0;
 		color: var(--ink-secondary);
-		font-size: 0.95rem;
+		font-size: var(--text-sm);
 		line-height: 1.6;
 	}
 
 	.info-card > :global(p + p) {
-		margin-top: 0.75rem;
+		margin-top: var(--space-3);
 	}
 </style>

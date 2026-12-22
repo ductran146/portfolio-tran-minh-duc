@@ -1,0 +1,128 @@
+---
+// Dự án tiêu biểu trên trang chủ: BSC (đổi từ Tường Ngân theo yêu cầu
+// 2026-09-18 - fintech là câu chuyện chính cho khách doanh nghiệp tài chính).
+// Ảnh cover lấy từ content collection để trang chủ và /du-an/<slug> luôn dùng
+// cùng một ảnh. Đổi dự án = đổi slug ở đây + viết lại 3 mục caseFacts bên
+// dưới (bản kể ngắn, không tự sinh từ dữ liệu).
+import { Image } from "astro:assets";
+import { getEntry } from "astro:content";
+import ArrowLink from "../../ArrowLink.astro";
+import InfoList from "../../InfoList.astro";
+import PlateLabel from "../../PlateLabel.astro";
+import Section from "../../Section.astro";
+import SectionLabel from "../../SectionLabel.astro";
+import { localePath, resolveLocale } from "../../../i18n/ui";
+
+const FEATURED_SLUG = "bsc-smartbanking";
+const featuredProject = await getEntry("projects", FEATURED_SLUG);
+// Link nội bộ đi qua l() để trang /en/* trỏ sang /en/... (hạ tầng i18n).
+const l = (p: string) => localePath(resolveLocale(Astro.currentLocale), p);
+const featuredHref = l(`/du-an/${FEATURED_SLUG}`);
+
+const caseFacts = [
+	{
+		label: "Bài toán",
+		value: "Ứng dụng giao dịch chứng khoán của BSC nhúng trong app BIDV SmartBanking - phải đúng nhận diện BSC mà vẫn đồng nhất với hệ sinh thái BIDV người dùng đã quen.",
+	},
+	{
+		label: "Cách giải",
+		value: "Xây hệ thống thiết kế trước: bảng màu scale 100-900 từ tone BIDV và BSC, bộ icon chuẩn 3 trạng thái, grid 16/20px áp dụng cho mọi màn hình.",
+	},
+	{
+		label: "Giao lại",
+		value: "Màn hình đặt lệnh, sổ lệnh và chỉ số thị trường trên cùng một hệ màu, icon, grid - mở rộng thêm màn hình mà không lệch chuẩn.",
+	},
+];
+---
+
+<Section class="featured" space="lg" divider={false} cover="page">
+	<div class="featured-copy stagger" data-reveal>
+		<SectionLabel>Dự án tiêu biểu</SectionLabel>
+		<!-- Tên dự án + mô tả một dòng (đổi 2026-09-20 theo yêu cầu): tiêu đề
+		     "BSC - BIDV Securities JSC", dòng nhỏ SÁT dưới nói sản phẩm là gì. -->
+		<h2>BSC - BIDV Securities JSC</h2>
+		<p class="featured-sub">Ứng dụng GDCK tích hợp trong app BIDV SmartBanking</p>
+		<InfoList layout="rows" items={caseFacts} />
+		<ArrowLink href={featuredHref}>Xem chi tiết dự án</ArrowLink>
+	</div>
+	<a class="featured-plate" href={featuredHref} data-reveal aria-label="Xem chi tiết dự án BSC - BIDV Securities JSC">
+		{featuredProject?.data.cover ? (
+			<Image
+				src={featuredProject.data.cover}
+				alt="Ảnh tổng quan ứng dụng giao dịch chứng khoán BSC tích hợp trong BIDV SmartBanking"
+				widths={[640, 960, 1280]}
+				sizes="(max-width: 780px) 100vw, 560px"
+				format="webp"
+				quality={80}
+				loading="lazy"
+			/>
+		) : (
+			<PlateLabel />
+		)}
+	</a>
+</Section>
+
+<style>
+	.featured {
+		display: grid;
+		grid-template-columns: 1fr 1.15fr;
+		gap: var(--block-md);
+		align-items: center;
+	}
+
+	.featured-copy h2 {
+		font-size: var(--heading-section);
+		line-height: 1.15;
+		margin-bottom: var(--space-1);
+	}
+
+	/* Dòng mô tả sát dưới tên dự án (yêu cầu 2026-09-20 "để sát head title"):
+	   nhỏ, màu phụ, không cạnh tranh với h2. */
+	.featured-sub {
+		margin: 0 0 var(--space-4);
+		font-size: var(--text-sm);
+		font-weight: 500;
+		line-height: 1.4;
+		color: var(--ink-faint);
+	}
+
+	.featured-copy p {
+		color: var(--ink-secondary);
+		max-width: 46ch;
+	}
+
+	.featured-plate {
+		aspect-ratio: 16/10;
+		border-radius: var(--radius-lg);
+		background: var(--bg-soft);
+		box-shadow: var(--shadow-md);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		overflow: hidden;
+		text-decoration: none;
+		transition: box-shadow 0.3s var(--ease-smooth), transform 0.3s var(--ease-smooth);
+	}
+
+	.featured-plate:hover {
+		box-shadow: var(--shadow-lg);
+		transform: translateY(-2px);
+	}
+
+	.featured-plate img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	@media (max-width: 780px) {
+		.featured {
+			grid-template-columns: 1fr;
+		}
+
+		.featured-plate {
+			order: -1;
+		}
+	}
+</style>

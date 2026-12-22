@@ -1,0 +1,113 @@
+---
+// Khách hàng theo lĩnh vực. Chỉ gán lĩnh vực khi là thông tin công khai hoặc có
+// trong testimonial; BIACA chưa có evidence lĩnh vực → để nhóm "Đối tác khác".
+// Logo (2026-09-18, người dùng cung cấp) — file gốc ở thư mục "logo/khach hang/",
+// copy vào public/clients/ (không qua astro:assets vì là SVG tĩnh, giống cách
+// public/logo-dt-green.svg đang phục vụ). Logo thiếu ở đâu (BIACA) thì chỉ hiện
+// tên chữ, không bịa mark.
+// LƯU Ý: "Shinhan" chỉ có bằng chứng là file logo người dùng vừa thêm, chưa có
+// trong raw-content.md hay dự án nào — tên/nhóm dưới đây là suy đoán hợp lý
+// nhất (chưa xác nhận), cần Đức kiểm tra lại tên đầy đủ và lĩnh vực chính xác.
+// Cấu trúc vẫn giữ theo lĩnh vực để lưu evidence (không hiển thị nữa, xem
+// `clientLogos` bên dưới - đã rút thành một hàng logo duy nhất theo yêu cầu
+// 2026-09-18: "chỉ để logo, không để nhiều text như hiện tại").
+import Section from "../../Section.astro";
+import SectionLabel from "../../SectionLabel.astro";
+import { withBase } from "../../../i18n/ui";
+
+const clientGroups = [
+  { sector: "Chứng khoán", clients: [{ name: "BSC (BIDV Securities)", logo: "/clients/bsc.svg" }] },
+  { sector: "Bảo hiểm", clients: [{ name: "Fubon Life", logo: "/clients/fubon.svg" }] },
+  {
+    sector: "Cấp nước & vận hành",
+    clients: [
+      { name: "Phú Mỹ Water", logo: "/clients/pmw.svg" },
+      { name: "Cấp nước Bà Rịa – Vũng Tàu (BWACO)", logo: "/clients/bwaco.svg" },
+    ],
+  },
+  { sector: "Giáo dục", clients: [{ name: "Trường ĐH Khoa học và Công nghệ Hà Nội (USTH)", logo: "/clients/usth.svg" }] },
+  {
+    sector: "Đối tác khác",
+    clients: [
+      { name: "BIACA", logo: null },
+      { name: "FIT", logo: "/clients/fit.svg" },
+      { name: "Shinhan", logo: "/clients/shinhan.svg" },
+    ],
+  },
+];
+
+// Một hàng ngang, chỉ logo — bỏ nhãn lĩnh vực và tên chữ. BIACA không có file
+// logo nên KHÔNG xuất hiện ở đây (không dựng mark thay thế); vẫn còn trong
+// `clientGroups` phía trên để không mất evidence, chỉ chưa hiển thị được.
+const clientLogos = clientGroups.flatMap((g) => g.clients).filter((c): c is { name: string; logo: string } => !!c.logo);
+---
+
+<Section cover="page" data-reveal>
+	<SectionLabel>Đã đồng hành cùng</SectionLabel>
+	<ul class="client-row">
+		{
+			clientLogos.map((c) => (
+				<li class="client-item">
+					<span class="client-logo-chip">
+						<img class="client-logo" src={withBase(c.logo)} alt={c.name} loading="lazy" />
+					</span>
+				</li>
+			))
+		}
+	</ul>
+</Section>
+
+<style>
+	/* ---- 5. Khách hàng: lưới khung logo trải kín chiều ngang (chỉ ở trang
+	   chủ; trang Kinh nghiệm không lặp). Đổi từ hàng flex (mỗi khung rộng
+	   theo tỉ lệ logo, dồn về bên trái) sang CSS grid `1fr` đều cột
+	   (2026-09-18, theo yêu cầu "trải đều vừa width, khung bằng nhau") —
+	   `auto-fit`/`minmax` tự giảm số cột trên màn hẹp mà cột vẫn luôn lấp
+	   đầy hết chiều ngang, không cần đặt số cột cứng cho từng breakpoint. */
+	.client-row {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+		gap: var(--space-4);
+	}
+
+	/* Khung cố định 64px cao, logo canh giữa — mọi khung bằng nhau bất kể tỉ
+	   lệ gốc của từng logo (40:25 tới 397:182). Nền trắng cố định (không đổi
+	   theo theme) vì nhiều logo màu đậm (vd. Fubon Life navy) mất tương phản
+	   trên nền tối; `shadow-sm` thay viền cứng, đúng "Soft Depth Rule". */
+	.client-logo-chip {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		height: 64px;
+		background: var(--logo-plate);
+		border-radius: var(--radius-sm);
+		box-shadow: var(--shadow-sm);
+		padding: var(--space-2) var(--space-4);
+	}
+
+	/* Logo mặc định xám (đơn sắc hoá bằng grayscale) để giữ đúng "Single Accent
+	   Rule" — màu thương hiệu của khách hàng chỉ hiện khi tương tác, cùng tinh
+	   thần với brand mark công cụ ở trang Kinh nghiệm (mono lúc nghỉ → màu thật
+	   khi hover), áp dụng cho logo nhiều màu bằng CSS filter thay vì đổi layer.
+	   `max-height`/`max-width` (không phải height cố định) để logo dẹt ngang
+	   (vd. FIT 397:182) không tràn khung, còn logo vuông (Shinhan) không bị
+	   ép méo — luôn giữ đúng tỉ lệ gốc, chỉ thu nhỏ vừa khung. */
+	.client-logo {
+		max-height: 26px;
+		max-width: 100%;
+		width: auto;
+		height: auto;
+		display: block;
+		object-fit: contain;
+		filter: grayscale(1) opacity(0.75);
+		transition: filter 0.25s var(--ease-smooth);
+	}
+
+	.client-item:hover .client-logo {
+		filter: none;
+	}
+</style>

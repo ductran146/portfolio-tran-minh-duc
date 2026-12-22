@@ -44,18 +44,75 @@
     "Segoe UI Symbol", "Noto Color Emoji";
   --display: "Cal Sans", var(--sans);
 
+  /* Thang cỡ chữ: tỉ lệ 1,25 tính từ 15px. MỌI font-size trong site chỉ dùng các
+     biến này, không ghi số trực tiếp và không clamp() (clamp sinh cỡ lẻ ngoài
+     thang). Dùng rem để vẫn theo cỡ chữ người đọc đặt trong trình duyệt. */
+  --text-xs: 0.75rem; /* 12px - nhãn, tag, chú thích nhỏ */
+  --text-sm: 0.9375rem; /* 15px - nội dung, nút, menu */
+  --text-md: 1.1875rem; /* 19px - đoạn dẫn, tiêu đề thẻ */
+  --text-lg: 1.5rem; /* 24px - tiêu đề khối nhỏ */
+  --text-xl: 1.875rem; /* 30px */
+  --text-2xl: 2.3125rem; /* 37px */
+  --text-3xl: 2.875rem; /* 46px */
+  --text-ornament: 6rem; /* 96px - CHỈ cho nét trang trí mờ, không dùng cho chữ đọc */
+
+  /* Vai trò tiêu đề co theo màn hình: nhảy bậc trong thang (xem @media dưới). */
+  --heading-display: var(--text-3xl); /* hero trang chủ */
+  --heading-page: var(--text-3xl); /* h1 chi tiết dự án, liên hệ */
+  --heading-section: var(--text-2xl); /* h1 trang danh sách, h2 khối lớn */
+  --heading-sub: var(--text-xl); /* h2 khối kêu gọi, dự án nổi bật */
+
+  /* Thang khoảng cách: bội số của 4. MỌI padding/margin/gap chỉ dùng các biến
+     này, không ghi số trực tiếp và không clamp(). Số trong tên × 4 = px. */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem; /* 8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem; /* 16px */
+  --space-6: 1.5rem; /* 24px */
+  --space-8: 2rem; /* 32px */
+  --space-12: 3rem; /* 48px */
+  --space-16: 4rem; /* 64px */
+
+  /* Vai trò khoảng cách co theo màn hình: nhảy bậc trong thang (@media dưới). */
+  --gutter: var(--space-12); /* lề hai bên trang */
+  --card-pad: var(--space-12); /* đệm khối lớn: kêu gọi, dự án nổi bật */
+  --block-sm: var(--space-8);
+  --block-md: var(--space-12);
+  --block-lg: var(--space-16);
+  --inline-gap: var(--space-8); /* giữa các cụm trong header */
+
   --measure: 66ch;
+  --page-max: 1160px; /* bề rộng tối đa của cột nội dung, tính cả --gutter */
+
+  /* Bo góc: MỌI border-radius dùng các biến này (hình tròn dùng 50%). */
+  --radius-xs: 4px; /* chi tiết nhỏ trong khung minh hoạ */
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 22px;
+  --radius-pill: 999px; /* tag, công tắc, thanh neo */
 
   --shadow-sm: 0 1px 2px rgba(18, 24, 21, 0.04);
   --shadow-md: 0 8px 24px rgba(18, 24, 21, 0.06), 0 2px 6px rgba(18, 24, 21, 0.04);
   --shadow-lg: 0 24px 48px rgba(18, 24, 21, 0.08), 0 4px 12px rgba(18, 24, 21, 0.04);
 
-  /* Chiều cao header thật (logo 52px + padding 0.6rem×2 + viền) — dùng cho các
-     phần tử sticky cần đứng ngay dưới header. Mobile (≤560px) logo 40px → 61px. */
-  --header-h: 72px;
+  /* Vòng sáng quanh chấm mốc. */
+  --ring-accent: 0 0 0 4px var(--accent-tint);
+  --ring-band: 0 0 0 4px color-mix(in srgb, var(--band-accent) 22%, transparent);
+
+  /* Bóng theo hình cắt (dùng với filter, cho ảnh nền trong). */
+  --drop-figure: drop-shadow(0 18px 20px rgba(19, 42, 34, 0.17));
+  --drop-stack: drop-shadow(0 14px 22px rgba(18, 24, 21, 0.14));
+  --drop-cursor: drop-shadow(0 2px 3px rgba(18, 24, 21, 0.25));
+
+  /* Màu cố định, KHÔNG đổi theo theme. */
+  --logo-plate: #ffffff; /* nền ô logo khách hàng: logo màu đậm cần nền trắng */
+  --window-close: #ff5f57; /* ba nút cửa sổ macOS trong khung minh hoạ */
+  --window-minimize: #febc2e;
+  --window-zoom: #28c840;
+
+  /* Chiều cao header thật (logo 52px + padding 8px×2 + viền) — dùng cho các
+     phần tử sticky cần đứng ngay dưới header. Mobile (≤560px) logo 40px → 57px. */
+  --header-h: 69px;
 
   --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
   /* Riêng cho chuyển trang: ease-in-out đối xứng. --ease-smooth hợp với hover
@@ -74,6 +131,7 @@
    Nền xanh-đen ấm cùng họ với --ink; accent sáng hơn một bậc để giữ ≥ 4.5:1
    trên nền tối; shadow chuyển sang đen mờ vì bóng xám trên nền tối vô hình. */
 html[data-theme="dark"] {
+  --drop-stack: drop-shadow(0 0 14px rgba(255, 255, 255, 0.18)) drop-shadow(0 0 36px rgba(255, 255, 255, 0.08));
   --bg: #0f1412;
   --bg-soft: #161c19;
   --surface: #1a211d;
@@ -113,9 +171,28 @@ html.theme-switching * {
   transition: background-color 0.3s var(--ease-page), color 0.3s var(--ease-page), border-color 0.3s var(--ease-page) !important;
 }
 
+@media (max-width: 900px) {
+  :root {
+    --heading-display: var(--text-2xl);
+    --heading-page: var(--text-2xl);
+    --heading-section: var(--text-xl);
+    --heading-sub: var(--text-lg);
+    --gutter: var(--space-8);
+    --card-pad: var(--space-8);
+    --block-sm: var(--space-6);
+    --block-md: var(--space-8);
+    --block-lg: var(--space-12);
+    --inline-gap: var(--space-6);
+  }
+}
+
 @media (max-width: 560px) {
   :root {
-    --header-h: 61px;
+    --header-h: 57px;
+    --gutter: var(--space-4);
+    --card-pad: var(--space-6);
+    --inline-gap: var(--space-4);
+    --heading-page: var(--text-xl);
   }
 }
 
@@ -136,7 +213,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--sans);
-  font-size: 17px;
+  font-size: var(--text-sm);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -152,6 +229,23 @@ h1, h2, h3 {
   margin: 0;
 }
 
+/* Cỡ mặc định trong thang, thay cho cỡ em của trình duyệt (1.5em, 1.17em). */
+p,
+ul,
+ol,
+dl {
+  margin-block: var(--space-4); /* thay margin 1em mặc định của trình duyệt */
+}
+h1 {
+  font-size: var(--heading-page);
+}
+h2 {
+  font-size: var(--text-lg);
+}
+h3 {
+  font-size: var(--text-md);
+}
+
 ::selection {
   background: var(--accent);
   color: var(--accent-ink);
@@ -164,7 +258,7 @@ a {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
 }
 
 /* Ẩn thanh cuộn dọc toàn site (2026-10-03, yêu cầu "bỏ toàn bộ scroll dọc để

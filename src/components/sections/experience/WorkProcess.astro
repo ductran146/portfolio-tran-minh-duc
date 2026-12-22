@@ -1,0 +1,568 @@
+---
+// ---- Section "Cách tôi làm việc" (2026-09-20, thay dải công cụ) ----
+// 4 bước nối tiếp, nội dung nguyên văn người dùng cung cấp. Số thứ tự hiện to
+// mờ (aria-hidden), "Bước 0N:" đọc được qua .sr-only trong <h3>. Icon nét từ
+// Icon.astro (search/flow thêm 2026-09-20 cho đúng nghĩa bước 01/02).
+import Band from "../../Band.astro";
+import Icon from "../../Icon.astro";
+import SectionLabel from "../../SectionLabel.astro";
+
+const processSteps = [
+  {
+    n: "01",
+    icon: "search",
+    title: "Làm rõ bài toán",
+    body: "Phân tích người dùng, quy trình và ràng buộc nghiệp vụ để xác định đúng vấn đề cần giải quyết.",
+  },
+  {
+    n: "02",
+    icon: "flow",
+    title: "Tổ chức trải nghiệm",
+    body: "Chuyển nghiệp vụ thành cấu trúc thông tin, user flow và trạng thái rõ ràng, dễ thao tác.",
+  },
+  {
+    n: "03",
+    icon: "tokens",
+    title: "Xây dựng hệ thống giao diện",
+    body: "Thiết kế token, component và responsive pattern dùng chung cho web và mobile.",
+  },
+  {
+    n: "04",
+    icon: "check-circle",
+    title: "Kiểm chứng và triển khai",
+    body: "Tạo prototype để kiểm tra giải pháp và phối hợp cùng đội ngũ trong quá trình phát triển.",
+  },
+] as const;
+---
+
+<Band spaceEnd="md" aria-labelledby="process-title">
+	<div class="process-intro">
+		<SectionLabel tone="on-dark" data-reveal>Cách tôi làm việc</SectionLabel>
+		<!-- Ngắt dòng cố định + vế sau màu accent (yêu cầu 2026-09-21). -->
+		<h2 id="process-title" data-reveal>
+			<span class="process-title-line">Cách tôi đưa thiết kế</span>
+			<span class="process-title-line process-title-accent">đến gần sản phẩm</span>
+		</h2>
+		<p class="process-lede" data-reveal>
+			Tôi kết nối nghiệp vụ, trải nghiệm người dùng và khả năng triển khai để giải pháp không chỉ
+			đẹp trên bản thiết kế mà còn vận hành rõ ràng trong sản phẩm thực tế.
+		</p>
+	</div>
+
+	<!-- Một <ol> mang data-reveal: .is-visible mở khoá toàn bộ chuỗi (node →
+	     đoạn nối → node kế → nội dung) bằng transition/animation-delay theo
+	     --i; không cần listener riêng. Node + đoạn nối chỉ là thị giác. -->
+	<ol class="process-steps" data-reveal>
+		{
+			processSteps.map((s, i) => (
+				<li class="pstep" style={`--i: ${i}`}>
+					<span class="pstep-node" aria-hidden="true" />
+					<span class="pstep-seg" aria-hidden="true">
+						<span class="pstep-seg-line" />
+						<span class="pstep-seg-head" />
+					</span>
+					<div class="pstep-body">
+						<span class="pstep-num tabular" aria-hidden="true">{s.n}</span>
+						<span class="pstep-icon" aria-hidden="true">
+							<Icon name={s.icon} size={22} />
+						</span>
+						<h3>
+							<span class="sr-only">Bước {s.n}: </span>
+							{s.title}
+						</h3>
+						<p>{s.body}</p>
+					</div>
+				</li>
+			))
+		}
+	</ol>
+</Band>
+
+<style>
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	/* Intro: nhãn nhỏ + tiêu đề + lede, cột hẹp bên trên; hiện trước chuỗi
+	   (reveal chung 0.7s, lệch 0/80/160ms). */
+	.process-intro {
+		max-width: 62ch;
+		/* 2.5–3.5rem → 1.5–2rem (2026-09-20): intro sát timeline hơn. */
+		margin-bottom: var(--block-sm);
+	}
+
+	.process-intro h2 {
+		font-size: var(--heading-section);
+		line-height: 1.15;
+		margin: 0 0 var(--space-4);
+		color: var(--on-ink);
+	}
+
+	/* Hai vế xếp hai dòng cố định; vế "đến gần sản phẩm" màu accent trên nền
+	   tối (--band-accent, đủ tương phản ở cả hai theme). */
+	.process-title-line {
+		display: block;
+	}
+
+	.process-title-accent {
+		color: var(--band-accent);
+	}
+
+	.process-lede {
+		margin: 0;
+		font-size: var(--text-md);
+		line-height: 1.65;
+		color: var(--on-ink-secondary);
+	}
+
+	:global(.js-reveal) .process-intro h2[data-reveal] {
+		transition-delay: 80ms;
+	}
+
+	:global(.js-reveal) .process-lede[data-reveal] {
+		transition-delay: 160ms;
+	}
+
+	/* ---- 4 bước trên MỘT đường nối ----
+	   Desktop: 4 cột, node ở mép trên-trái mỗi bước, đường nằm ngang qua tâm
+	   node. Mỗi bước tự mang ĐOẠN nối tới bước kế (.pstep-seg: từ tâm node của
+	   mình, dài calc(100% + gap) = đúng tới tâm node bước sau vì node cùng toạ
+	   độ trong ô) — nên đường vẫn liên tục khi đổi lưới 2×2 hay dọc, chỉ cần
+	   đổi HƯỚNG đoạn theo breakpoint. Bước cuối không có đoạn. */
+	.process-steps {
+		/* Nhịp chuỗi: node 01 sáng ở --p0, mỗi đoạn nối vẽ trong --pseg; tổng
+		   ≈ 0.5 + 3×0.9 + 0.45 (hàng công cụ) ≈ 4.2s. Đổi hai số này là cả
+		   chuỗi đổi theo. */
+		--p0: 0.5s;
+		--pseg: 0.9s;
+		--pgap: var(--space-8);
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: var(--pgap);
+	}
+
+	.pstep {
+		position: relative;
+		padding-top: var(--space-8);
+	}
+
+	.pstep-node {
+		position: absolute;
+		top: 0;
+		left: 0;
+		z-index: 2;
+		box-sizing: border-box;
+		width: 14px;
+		height: 14px;
+		border-radius: 50%;
+		background: var(--band-bg);
+		border: 2px solid var(--on-ink-secondary);
+	}
+
+	/* Hộp đoạn nối dày 14px canh tâm với node, overflow hidden; đường 2px ở
+	   giữa; ĐẦU SÁNG là nền radial ở cuối hộp .pstep-seg-head — hộp trượt từ
+	   -100% về 0 nên chấm chạy đúng theo mép đang vẽ (trượt, không scale →
+	   chấm không méo). */
+	.pstep-seg {
+		position: absolute;
+		top: 0;
+		left: 7px;
+		z-index: 1;
+		width: calc(100% + var(--pgap));
+		height: 14px;
+		overflow: hidden;
+		pointer-events: none;
+	}
+
+	.pstep:last-child .pstep-seg {
+		display: none;
+	}
+
+	.pstep-seg-line {
+		position: absolute;
+		top: 6px;
+		left: 0;
+		right: 0;
+		height: 2px;
+		background: color-mix(in srgb, var(--band-accent) 55%, transparent);
+		transform-origin: left center;
+	}
+
+	.pstep-seg-head {
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(circle at right center, var(--band-accent) 0 3px, transparent 4px);
+		filter: drop-shadow(0 0 4px var(--band-accent)) drop-shadow(0 0 10px color-mix(in srgb, var(--band-accent) 60%, transparent));
+		opacity: 0;
+	}
+
+	.pstep-body {
+		position: relative;
+	}
+
+	/* Số thứ tự to nhưng tương phản thấp (16%), cùng họ số bước ở trang chủ. */
+	.pstep-num {
+		display: block;
+		font-family: var(--display);
+		font-size: var(--text-xl);
+		line-height: 1;
+		color: var(--on-ink);
+		opacity: 0.16;
+		margin-bottom: var(--space-4);
+	}
+
+	.pstep-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		border-radius: var(--radius-md);
+		background: var(--ink-surface);
+		color: var(--band-accent);
+		margin-bottom: var(--space-4);
+	}
+
+	.pstep h3 {
+		font-size: var(--text-md);
+		line-height: 1.3;
+		margin: 0 0 var(--space-2);
+		color: var(--on-ink);
+	}
+
+	.pstep p {
+		margin: 0;
+		font-size: var(--text-sm);
+		line-height: 1.6;
+		color: var(--on-ink-secondary);
+	}
+
+	/* ---- Chuỗi xuất hiện (chỉ khi html.js-reveal; mở khoá bởi .is-visible của
+	   <ol>) — mốc theo --i: node i sáng ở p0 + i·pseg; đoạn i vẽ từ đúng lúc đó
+	   trong pseg (linear, đầu sáng bám mép, tắt khi chạm node kế); nội dung i
+	   hiện ở mốc node của nó trừ 0.15s (ngay trước khi đường chạm). Mỗi bước
+	   nối tiếp bước trước không khoảng dừng. Chạy MỘT lần (fill both). Trạng
+	   thái "đã qua": đường mờ 55%, node sáng vừa có quầng nhẹ. <ol> tự nó không
+	   fade (ghi đè [data-reveal] chung). Không JS → khối dưới không áp. ---- */
+	:global(.js-reveal) .process-steps[data-reveal] {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+
+	:global(.js-reveal) .process-steps[data-reveal] .pstep-node {
+		transform: scale(0.7);
+		transition:
+			border-color 0.35s var(--ease-smooth),
+			background-color 0.35s var(--ease-smooth),
+			box-shadow 0.35s var(--ease-smooth),
+			transform 0.35s var(--ease-smooth);
+		transition-delay: calc(var(--p0) + var(--i) * var(--pseg));
+	}
+
+	:global(.js-reveal) .process-steps[data-reveal].is-visible .pstep-node,
+	:global(html:not(.js-reveal)) .pstep-node {
+		transform: none;
+		background: var(--band-accent);
+		border-color: var(--band-accent);
+		box-shadow: var(--ring-band);
+	}
+
+	:global(.js-reveal) .process-steps[data-reveal] .pstep-seg-line {
+		transform: scaleX(0);
+	}
+
+	:global(.js-reveal) .process-steps[data-reveal].is-visible .pstep-seg-line {
+		animation: pseg-draw var(--pseg) linear both;
+		animation-delay: calc(var(--p0) + var(--i) * var(--pseg));
+	}
+
+	:global(.js-reveal) .process-steps[data-reveal].is-visible .pstep-seg-head {
+		animation: pseg-head-x var(--pseg) linear both;
+		animation-delay: calc(var(--p0) + var(--i) * var(--pseg));
+	}
+
+	@keyframes pseg-draw {
+		from {
+			transform: scaleX(0);
+		}
+		to {
+			transform: scaleX(1);
+		}
+	}
+
+	@keyframes pseg-head-x {
+		0% {
+			opacity: 1;
+			transform: translateX(-100%);
+		}
+		88% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 0;
+			transform: translateX(0);
+		}
+	}
+
+	/* Nội dung bước vào theo TỪNG LỚP (2026-09-21): số → icon → tiêu đề → mô tả,
+	   lệch nhau 80–100ms, thời lượng tăng dần 0.5 → 0.75s, tất cả bắt đầu từ mốc
+	   của bước (--pb = mốc node trừ 0.15s). .pstep-body tự nó không fade. */
+	:global(.js-reveal) .process-steps[data-reveal] .pstep {
+		--pb: max(0s, calc(var(--p0) + var(--i) * var(--pseg) - 0.15s));
+	}
+
+	:global(.js-reveal) .process-steps[data-reveal] .pstep-body > * {
+		opacity: 0;
+		transform: translateY(10px);
+		transition:
+			opacity var(--ld, 0.6s) var(--ease-smooth) calc(var(--pb) + var(--lt, 0ms)),
+			transform var(--ld, 0.6s) var(--ease-smooth) calc(var(--pb) + var(--lt, 0ms));
+	}
+
+	:global(.js-reveal) .process-steps[data-reveal] .pstep-num {
+		--lt: 0ms;
+		--ld: 0.5s;
+	}
+
+	:global(.js-reveal) .process-steps[data-reveal] .pstep-icon {
+		--lt: 80ms;
+		--ld: 0.55s;
+	}
+
+	:global(.js-reveal) .process-steps[data-reveal] .pstep-body h3 {
+		--lt: 170ms;
+		--ld: 0.62s;
+	}
+
+	:global(.js-reveal) .process-steps[data-reveal] .pstep-body p {
+		--lt: 270ms;
+		--ld: 0.75s;
+	}
+
+	:global(.js-reveal) .process-steps[data-reveal].is-visible .pstep-body > * {
+		opacity: 1;
+		transform: none;
+	}
+
+	/* Số thứ tự đích là 16%, không phải 1. */
+	:global(.js-reveal) .process-steps[data-reveal].is-visible .pstep-num {
+		opacity: 0.16;
+	}
+
+	/* Giảm chuyển động: đường, node, nội dung, công cụ hiện đủ ngay; không vẽ,
+			   không vệt sáng logo. */
+	@media (prefers-reduced-motion: reduce) {
+		:global(.js-reveal) .process-steps[data-reveal] .pstep-node,
+		:global(.js-reveal) .process-steps[data-reveal] .pstep-body > *,
+		:global(.js-reveal) .process-steps[data-reveal] .pstep-seg-line,
+		:global(.js-reveal) .process-steps[data-reveal] .pstep-seg-head {
+			transition: none !important;
+			animation: none !important;
+			transition-delay: 0s !important;
+		}
+
+		:global(.js-reveal) .process-steps[data-reveal] .pstep-node {
+			transform: none;
+			background: var(--band-accent);
+			border-color: var(--band-accent);
+			box-shadow: var(--ring-band);
+		}
+
+		:global(.js-reveal) .process-steps[data-reveal] .pstep-seg-line {
+			transform: none !important;
+		}
+
+		:global(.js-reveal) .process-steps[data-reveal] .pstep-body > * {
+			opacity: 1;
+			transform: none;
+		}
+
+		:global(.js-reveal) .process-steps[data-reveal] .pstep-num {
+			opacity: 0.16;
+		}
+	}
+
+	/* Tablet ≤ 900px: lưới 2×2, DOM vẫn 01→04 nhưng 03 đặt DƯỚI 02 và 04 dưới 01
+			   để đường ziczac 01 → 02 ↓ 03 ← 04 liên tục: đoạn của 02 quay dọc xuống
+			   (dài = cao ô + gap; hai ô cùng hàng cao bằng nhau nên chạm đúng node 03),
+			   đoạn của 03 chạy NGƯỢC sang trái (gốc bên phải, đầu sáng ở mép trái). */
+	@media (max-width: 900px) {
+		.process-steps {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.pstep:nth-child(3) {
+			grid-column: 2;
+			grid-row: 2;
+		}
+
+		.pstep:nth-child(4) {
+			grid-column: 1;
+			grid-row: 2;
+		}
+
+		.pstep:nth-child(2) .pstep-seg {
+			top: 7px;
+			left: 0;
+			width: 14px;
+			height: calc(100% + var(--pgap));
+		}
+
+		.pstep:nth-child(2) .pstep-seg-line {
+			top: 0;
+			bottom: 0;
+			left: 6px;
+			right: auto;
+			width: 2px;
+			height: auto;
+			transform-origin: center top;
+		}
+
+		.pstep:nth-child(2) .pstep-seg-head {
+			background: radial-gradient(circle at center bottom, var(--band-accent) 0 3px, transparent 4px);
+		}
+
+		:global(.js-reveal) .process-steps[data-reveal] .pstep:nth-child(2) .pstep-seg-line {
+			transform: scaleY(0);
+		}
+
+		:global(.js-reveal) .process-steps[data-reveal].is-visible .pstep:nth-child(2) .pstep-seg-line {
+			animation-name: pseg-draw-y;
+		}
+
+		:global(.js-reveal) .process-steps[data-reveal].is-visible .pstep:nth-child(2) .pstep-seg-head {
+			animation-name: pseg-head-y;
+		}
+
+		.pstep:nth-child(3) .pstep-seg {
+			left: auto;
+			right: calc(100% - 7px);
+		}
+
+		.pstep:nth-child(3) .pstep-seg-line {
+			transform-origin: right center;
+		}
+
+		.pstep:nth-child(3) .pstep-seg-head {
+			background: radial-gradient(circle at left center, var(--band-accent) 0 3px, transparent 4px);
+		}
+
+		:global(.js-reveal) .process-steps[data-reveal].is-visible .pstep:nth-child(3) .pstep-seg-head {
+			animation-name: pseg-head-x-rev;
+		}
+	}
+
+	@keyframes pseg-draw-y {
+		from {
+			transform: scaleY(0);
+		}
+		to {
+			transform: scaleY(1);
+		}
+	}
+
+	@keyframes pseg-head-y {
+		0% {
+			opacity: 1;
+			transform: translateY(-100%);
+		}
+		88% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 0;
+			transform: translateY(0);
+		}
+	}
+
+	@keyframes pseg-head-x-rev {
+		0% {
+			opacity: 1;
+			transform: translateX(100%);
+		}
+		88% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 0;
+			transform: translateX(0);
+		}
+	}
+
+	/* Mobile ≤ 600px: timeline dọc, đường bên trái qua tâm node, nội dung lùi
+			   phải; mọi đoạn quay dọc (dài = cao ô + gap → chạm đúng node ô sau dù các
+			   ô cao khác nhau). Selector dùng :nth-child(n) để đủ specificity ghi đè
+			   các rule nth-child(2)/(3) của tablet (cùng match ở bề rộng này). */
+	@media (max-width: 600px) {
+		.process-steps {
+			grid-template-columns: 1fr;
+			--pgap: var(--space-6);
+		}
+
+		.pstep:nth-child(3),
+		.pstep:nth-child(4) {
+			grid-column: auto;
+			grid-row: auto;
+		}
+
+		.pstep {
+			padding-top: 0;
+			padding-left: var(--space-8);
+		}
+
+		.pstep-node {
+			top: 0.3rem;
+		}
+
+		.pstep:nth-child(n) .pstep-seg {
+			top: calc(0.3rem + 7px);
+			left: 0;
+			right: auto;
+			width: 14px;
+			height: calc(100% + var(--pgap));
+		}
+
+		.pstep:nth-child(n) .pstep-seg-line {
+			top: 0;
+			bottom: 0;
+			left: 6px;
+			right: auto;
+			width: 2px;
+			height: auto;
+			transform-origin: center top;
+		}
+
+		.pstep:nth-child(n) .pstep-seg-head {
+			background: radial-gradient(circle at center bottom, var(--band-accent) 0 3px, transparent 4px);
+		}
+
+		:global(.js-reveal) .process-steps[data-reveal] .pstep:nth-child(n) .pstep-seg-line {
+			transform: scaleY(0);
+		}
+
+		:global(.js-reveal) .process-steps[data-reveal].is-visible .pstep:nth-child(n) .pstep-seg-line {
+			animation-name: pseg-draw-y;
+		}
+
+		:global(.js-reveal) .process-steps[data-reveal].is-visible .pstep:nth-child(n) .pstep-seg-head {
+			animation-name: pseg-head-y;
+		}
+
+		.pstep-num {
+			font-size: var(--text-lg);
+			margin-bottom: var(--space-2);
+		}
+	}
+</style>

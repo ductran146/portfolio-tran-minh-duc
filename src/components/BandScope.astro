@@ -1,0 +1,14 @@
+---
+// Khung bao một <Band> ghim VÀ khối đứng ngay sau nó. position: sticky nhả ghim
+// theo khối cha gần nhất; nếu cha là <main> thì dải ghim gần tới cuối trang. Bao
+// đúng hai khối thì dải nhả ĐÚNG lúc khối sau cuộn lên chạm mép header: không hở
+// khoảng trắng, không ghim dư. Không đặt height ở đây: chiều cao = tổng hai khối.
+---
+
+<div class="band-scope"><slot /></div>
+
+<style>
+	.band-scope {
+		margin-top: var(--block-sm);
+	}
+</style>

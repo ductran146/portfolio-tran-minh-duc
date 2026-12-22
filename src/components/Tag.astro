@@ -1,0 +1,42 @@
+---
+// Thẻ phân loại dự án (pill nhỏ).
+interface Props {
+	/** neutral: danh sách dự án · surface: trên nền màu · accent: trang chi tiết ·
+	    demo: nhãn "Minh hoạ" cho dự án chưa phải dự án thật */
+	variant?: "neutral" | "surface" | "accent" | "demo";
+}
+
+const { variant = "neutral" } = Astro.props;
+---
+
+<span class:list={["tag", `tag-${variant}`]}><slot /></span>
+
+<style>
+	.tag {
+		font-size: var(--text-xs);
+		font-weight: 600;
+		padding: var(--space-1) var(--space-3);
+		border-radius: var(--radius-pill);
+	}
+
+	.tag-neutral {
+		background: var(--bg-soft);
+		color: var(--ink-secondary);
+	}
+
+	.tag-surface {
+		background: var(--surface);
+		color: var(--ink-secondary);
+	}
+
+	.tag-accent {
+		background: var(--accent-tint);
+		color: var(--accent-strong);
+	}
+
+	.tag-demo {
+		background: transparent;
+		border: 1px solid var(--ink-faint);
+		color: var(--ink-faint);
+	}
+</style>

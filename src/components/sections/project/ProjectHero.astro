@@ -1,0 +1,180 @@
+---
+// Đầu trang chi tiết: tiêu đề, mô tả, ảnh bìa và dải thông tin dự án.
+import { Image } from "astro:assets";
+import { type CollectionEntry } from "astro:content";
+import AppStoreBadge from "../../AppStoreBadge.astro";
+import ArrowLink from "../../ArrowLink.astro";
+import InfoList from "../../InfoList.astro";
+import PlateLabel from "../../PlateLabel.astro";
+import TagList from "../../TagList.astro";
+import { localePath, resolveLocale } from "../../../i18n/ui";
+
+interface Props {
+	entry: CollectionEntry<"projects">;
+}
+
+const { entry } = Astro.props;
+const project = entry.data;
+const l = (p: string) => localePath(resolveLocale(Astro.currentLocale), p);
+
+const metaItems = [
+	{ label: "Khách hàng", value: project.client },
+	{ label: project.real ? "Vai trò" : "Vai trò minh hoạ", value: project.role },
+	{
+		label: project.flows.length > 0 ? "Luồng nghiệp vụ" : "Lĩnh vực",
+		value: (project.flows.length > 0 ? project.flows.map((f) => (typeof f === "string" ? f : f.step)) : project.tags).join(" · "),
+	},
+	{ label: "Công cụ", value: project.tools.length > 0 ? project.tools.join(" · ") : "" },
+].filter((m) => m.value && m.value.trim().length > 0);
+---
+
+<a class="back-link" href={l("/du-an")} data-reveal>← Tất cả dự án</a>
+
+<header class="hero">
+	<div class="hero-intro">
+		<h1 data-reveal>{project.title}</h1>
+		<p class="lede" data-reveal>{project.summary}</p>
+
+		<TagList tags={project.tags} variant="accent" demo={!project.real} data-reveal />
+
+		{(project.appStoreUrl || project.websiteUrl) && (
+			<div class="hero-actions" data-reveal>
+				{project.appStoreUrl && (
+					<AppStoreBadge href={project.appStoreUrl} label={`Tải ${project.title} trên App Store`} />
+				)}
+				{project.websiteUrl && (
+					<ArrowLink variant="soft" href={project.websiteUrl} target="_blank" rel="noopener noreferrer">Xem trực tiếp</ArrowLink>
+				)}
+			</div>
+		)}
+	</div>
+
+	<div class="hero-plate-wrap" data-reveal>
+		<div class="hero-plate" transition:name={`project-plate-${entry.id}`}>
+			{project.cover ? (
+				<Image
+					src={project.cover}
+					alt={`Ảnh tổng quan dự án ${project.title}`}
+					widths={[720, 1080, 1440]}
+					sizes="(max-width: 900px) 100vw, 580px"
+					format="webp"
+					quality={82}
+					loading="eager"
+					fetchpriority="high"
+				/>
+			) : (
+				<PlateLabel>{project.plateLabel ?? "Ảnh sẽ cập nhật"}</PlateLabel>
+			)}
+		</div>
+	</div>
+
+	{metaItems.length > 0 && (
+		<InfoList class="meta-strip" items={metaItems} data-reveal />
+	)}
+</header>
+
+<style>
+	.back-link {
+		display: inline-flex;
+		text-decoration: none;
+		color: var(--ink-faint);
+		font-size: var(--text-sm);
+		font-weight: 600;
+		transition: color 0.25s var(--ease-smooth);
+	}
+
+	.back-link:hover {
+		color: var(--ink);
+	}
+
+	.hero {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		/* column-gap tách riêng row-gap (2026-09-24): giờ .hero có 2 hàng
+		   (intro+ảnh, rồi meta-strip trải full-width bên dưới) - dùng chung
+		   `gap` sẽ khiến khoảng cách GIỮA 2 HÀNG đó cũng to như khoảng cách
+		   giữa 2 cột intro/ảnh (clamp 2-3.5rem), quá rộng cho khối nhỏ phía
+		   dưới. */
+		column-gap: var(--block-md);
+		row-gap: var(--space-6);
+		align-items: center;
+		margin-top: var(--block-sm);
+		padding-block: var(--block-sm);
+	}
+
+	.hero-intro h1 {
+		font-size: var(--heading-page);
+		line-height: 1.08;
+		margin-bottom: var(--space-4);
+	}
+
+	.lede {
+		color: var(--ink-secondary);
+		max-width: var(--measure);
+	}
+
+	/* Ảnh nằm ngang hàng với riêng tiêu đề + mô tả (2026-09-24, yêu cầu) -
+	   .hero-intro/.hero-plate-wrap là 2 cột của HÀNG ĐẦU trong .hero. Tag
+	   và nút "Xem trực tiếp"/App Store đều nằm TRONG `.hero-intro` (ngay
+	   dưới lede - sửa tiếp cùng ngày, yêu cầu đưa cả hai lên sát mô tả) nên
+	   tính vào chiều cao căn giữa với ảnh; chỉ còn `meta-strip` trải
+	   full-width thành hàng riêng bên dưới bằng `grid-column: 1 / -1`. */
+	/* Bỏ nốt border-top (2026-09-24, "giảm cảm giác phân mảnh") - trang chi
+	   tiết dự án đã có khá nhiều đường kẻ phân cách section (context, flow,
+	   process...); dòng kẻ riêng của meta-strip là thừa vì row-gap của
+	   .hero (1.5rem) đã đủ tách nó khỏi hàng intro+ảnh phía trên bằng
+	   khoảng trắng, không cần thêm đường kẻ. */
+	.meta-strip {
+		grid-column: 1 / -1;
+	}
+
+	/* Chuyển vào trong .hero-intro, ngay dưới lede (2026-09-24, yêu cầu) -
+	   không còn là hàng full-width riêng của .hero nữa nên bỏ
+	   `grid-column: 1 / -1`; margin-top thay cho row-gap của .hero (vốn chỉ
+	   áp dụng giữa các item trực tiếp của .hero, .hero-actions giờ nằm
+	   trong .hero-intro nên không được row-gap đó lo nữa). */
+	.hero-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-4);
+		margin-top: var(--space-6);
+	}
+
+	.hero-plate-wrap {
+		overflow: hidden;
+		border-radius: var(--radius-lg);
+	}
+
+	.hero-plate {
+		aspect-ratio: 16/10;
+		border-radius: var(--radius-lg);
+		background: var(--bg-soft);
+		box-shadow: var(--shadow-md);
+		display: flex;
+		align-items: flex-start;
+		justify-content: flex-end;
+		overflow: hidden;
+	}
+
+	.hero-plate:not(:has(img)) {
+		padding: var(--space-4);
+	}
+
+	.hero-plate img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	@media (max-width: 900px) {
+		.hero {
+			grid-template-columns: 1fr;
+		}
+
+		.hero-plate-wrap {
+			order: -1;
+		}
+	}
+</style>

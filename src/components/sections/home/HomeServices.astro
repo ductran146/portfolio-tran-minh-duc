@@ -1,0 +1,45 @@
+---
+// "Tôi có thể giúp doanh nghiệp" — thay cho "Cách tôi làm việc" (2026-09-18,
+// nội dung do người dùng cung cấp). Đổi khung từ "quy trình tôi theo" sang "3
+// việc tôi giúp được", số thứ tự 01/02/03 đã hiện qua .step-num nên KHÔNG lặp
+// lại "01 — " trong title. Không còn dòng "Bạn nhận:" vì nội dung mới không
+// có phần deliverable riêng — body đã tự nói kết quả.
+// Lưu ý trùng lặp: 3 mục này rất gần với "Chuyên môn" ở trang Kinh nghiệm
+// (Dashboard & Fintech / Design System & Design Tokens / AI-Assisted Design &
+// Prototyping) — chấp nhận trùng có chủ đích vì trang chủ cần một lời hứa
+// ngắn ngay từ đầu, còn Kinh nghiệm mới là bản đầy đủ có thêm chi tiết AI.
+// Nội dung 3 mục đổi 2026-09-20 (người dùng cung cấp): website & mobile app /
+// sản phẩm nghiệp vụ phức tạp / design system & prototype. Icon: responsive ·
+// layers · tokens (họ icon khái niệm trong Icon.astro).
+import Band from "../../Band.astro";
+import CardGrid from "../../CardGrid.astro";
+import FeatureCard from "../../FeatureCard.astro";
+import SectionHead from "../../SectionHead.astro";
+
+const steps = [
+  {
+    icon: "responsive",
+    title: "Thiết kế website & mobile app",
+    body: "Thiết kế mới hoặc cải tiến sản phẩm số, từ cấu trúc thông tin và luồng sử dụng đến giao diện hoàn chỉnh trên nhiều kích thước màn hình.",
+  },
+  {
+    icon: "layers",
+    title: "Sản phẩm nghiệp vụ phức tạp",
+    body: "Chuyển dữ liệu, quy trình và nhiều vai trò sử dụng thành trải nghiệm rõ ràng cho fintech, dashboard và hệ thống vận hành doanh nghiệp.",
+  },
+  {
+    icon: "tokens",
+    title: "Design system & prototype",
+    body: "Chuẩn hóa token, component và trạng thái dùng chung; tạo prototype để kiểm tra giải pháp trước khi chuyển sang phát triển.",
+  },
+] as const;
+---
+
+<Band aria-labelledby="process-title">
+	<SectionHead id="process-title" title="Tôi có thể giúp doanh nghiệp" tone="on-dark">
+		Từ một bài toán chưa rõ ràng đến sản phẩm hoàn chỉnh trên web và mobile, tôi tham gia ở những phần thiết kế tạo ảnh hưởng trực tiếp đến trải nghiệm và khả năng phát triển.
+	</SectionHead>
+	<CardGrid as="ol" cols={3} tabletCols={1}>
+		{steps.map((s, i) => <FeatureCard variant="glass" icon={s.icon} title={s.title} body={s.body} order={i} />)}
+	</CardGrid>
+</Band>

@@ -1,0 +1,30 @@
+---
+// Hàng thẻ phân loại của một dự án.
+import type { ComponentProps } from "astro/types";
+import Tag from "./Tag.astro";
+
+interface Props {
+	tags: string[];
+	variant?: ComponentProps<typeof Tag>["variant"];
+	/** Thêm nhãn "Minh hoạ" cho dự án chưa phải dự án thật */
+	demo?: boolean;
+	"data-reveal"?: boolean;
+}
+
+const { tags, variant, demo = false, ...rest } = Astro.props;
+---
+
+<div {...rest} class="tag-list">
+	{tags.map((t) => <Tag variant={variant}>{t}</Tag>)}
+	{demo && <Tag variant="demo">Minh hoạ</Tag>}
+</div>
+
+<style>
+	.tag-list {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2);
+		margin-top: var(--space-4);
+	}
+</style>

@@ -1,0 +1,94 @@
+---
+// Khung một section: nhịp trên/dưới, đường kẻ phân cách, tiêu đề, và lớp nền tràn
+// mép cho các khối phải che dải ghim (Band.astro). Trang không tự viết lại
+// padding-block / border-top cho section.
+import type { HTMLAttributes } from "astro/types";
+import SectionTitle from "./SectionTitle.astro";
+
+interface Props extends HTMLAttributes<"section"> {
+	title?: string;
+	titleGap?: "sm" | "lg";
+	/** Tiêu đề tự hiện dần khi cuộn tới (khi cả section không có data-reveal) */
+	titleReveal?: boolean;
+	space?: "sm" | "md" | "lg";
+	/** Kẻ trên. Chỉ kẻ giữa hai khối CÙNG nền; khác nền thì đổi nền đã là ranh giới. */
+	divider?: boolean;
+	align?: "start" | "center";
+	/** Nền tràn hai mép: page = nền trang, soft = nền nhạt */
+	cover?: "page" | "soft";
+}
+
+const {
+	title,
+	titleGap = "sm",
+	titleReveal = false,
+	space = "md",
+	divider = true,
+	align = "start",
+	cover,
+	class: className,
+	...rest
+} = Astro.props;
+---
+
+<section
+	{...rest}
+	class:list={[
+		"section",
+		`space-${space}`,
+		{ divider, "align-center": align === "center", cover: !!cover, "cover-soft": cover === "soft" },
+		className,
+	]}
+>
+	{title && <SectionTitle gap={titleGap} data-reveal={titleReveal ? "" : undefined}>{title}</SectionTitle>}
+	<slot />
+</section>
+
+<style>
+	.space-sm {
+		padding-block: var(--block-sm);
+	}
+
+	.space-md {
+		padding-block: var(--block-md);
+	}
+
+	.space-lg {
+		padding-block: var(--block-lg);
+	}
+
+	.divider {
+		border-top: 1px solid var(--border);
+	}
+
+	.align-center {
+		text-align: center;
+	}
+
+	/* Rèm che (2026-09-21): dải Band rộng 100vw ghim dưới header, khối đứng sau
+	   trượt lên che nó. Muốn che kín thì khối phải (1) có z-index cao hơn dải và
+	   (2) có nền TRÀN HAI MÉP, vì section chỉ rộng bằng cột nội dung. isolation để
+	   z-index: -1 không chui xuống dưới nền body. Mép trên kéo lên 3px để hấp thụ
+	   lệch dưới-pixel ở màn Retina; đường kẻ vẫn nằm trên chính section nên chỉ dài
+	   bằng cột nội dung. KHÔNG dùng cho khối có nền riêng trên chính box: ::before
+	   (z-index âm) vẽ sau nền của box nên sẽ che mất nền đó. */
+	.cover {
+		position: relative;
+		z-index: 1;
+		isolation: isolate;
+	}
+
+	.cover::before {
+		content: "";
+		position: absolute;
+		inset: -3px auto 0 calc(50% - 50vw);
+		width: 100vw;
+		z-index: -1;
+		background: var(--bg);
+	}
+
+	.cover-soft::before {
+		inset: -1px auto 0 calc(50% - 50vw);
+		background: var(--bg-soft);
+	}
+</style>

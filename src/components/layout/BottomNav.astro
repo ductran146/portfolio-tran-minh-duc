@@ -1,0 +1,90 @@
+---
+// Thanh menu đáy cho mobile (≤720px), thay menu ngang trong header.
+import Icon from "../Icon.astro";
+import { t, type Locale } from "../../i18n/ui";
+import type { NavItem } from "../../i18n/nav";
+
+interface Props {
+	locale: Locale;
+	items: NavItem[];
+	currentPath: string;
+}
+
+const { locale, items, currentPath } = Astro.props;
+---
+
+<!-- Bottom nav cho mobile (2026-09-20, theo yêu cầu: ≤720px nav ngang trong
+     header bị ẩn nên không chọn được mục). Kiểu tab bar app: 4 mục icon +
+     nhãn, cố định đáy, chừa safe-area. Cùng navItems với header; aria-current
+     do updateNavActive() cập nhật vì cũng transition:persist (id mang locale
+     như header). Desktop ẩn hoàn toàn. -->
+<nav class="bottom-nav" aria-label={t(locale, "nav.aria")} transition:persist={`bottom-nav-${locale}`}>
+	{
+		items.map((item) => (
+			<a href={item.href} data-home={item.home ? "" : undefined} aria-current={currentPath === item.href ? "page" : undefined}>
+				<Icon name={item.icon} size={22} />
+				<span>{item.label}</span>
+			</a>
+		))
+	}
+</nav>
+
+<style>
+	/* ---- Bottom nav (mobile): tab bar kiểu app, chỉ hiện ≤720px khi nav ngang
+	   trong header bị ẩn. Cố định đáy, nền cùng header (mờ + blur), viền trên
+	   hairline, chừa safe-area iPhone. Mục active: màu accent, chữ đậm hơn;
+	   không dịch chuyển khi bấm (chỉ đổi màu — quy tắc nút của site).
+	   view-transition-name riêng + rule đứng yên trong global.css để không bị
+	   mờ/trượt cùng nội dung khi chuyển trang (như header). ---- */
+	.bottom-nav {
+		display: none;
+	}
+
+	@media (max-width: 720px) {
+		.bottom-nav {
+			view-transition-name: bottom-nav;
+			position: fixed;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			z-index: 20;
+			display: grid;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom, 0px));
+			background: var(--header-bg);
+			backdrop-filter: blur(10px);
+			-webkit-backdrop-filter: blur(10px);
+			border-top: 1px solid var(--border);
+		}
+
+		.bottom-nav a {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: var(--space-1);
+			padding: var(--space-2) var(--space-1) var(--space-1);
+			border-radius: var(--radius-sm);
+			text-decoration: none;
+			color: var(--ink-faint);
+			font-size: var(--text-xs);
+			font-weight: 500;
+			letter-spacing: 0.01em;
+			line-height: 1.2;
+			transition: color 0.25s var(--ease-smooth);
+		}
+
+		.bottom-nav a :global(.icon) {
+			display: block;
+		}
+
+		.bottom-nav a[aria-current="page"] {
+			color: var(--accent);
+			font-weight: 600;
+		}
+
+		/* Chừa chỗ cho tab bar để footer/CTA cuối trang không bị che. */
+		:global(body) {
+			padding-bottom: calc(var(--space-16) + env(safe-area-inset-bottom, 0px));
+		}
+	}
+</style>

@@ -1,0 +1,56 @@
+---
+// Nút chính dạng link, dùng chung toàn site. Sửa kiểu nút ở ĐÂY, không viết lại
+// .btn trong từng trang. Thuộc tính khác (data-reveal, target...) truyền thẳng xuống <a>.
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"a"> {
+	href: string;
+	size?: "md" | "lg";
+}
+
+const { size = "md", ...rest } = Astro.props;
+---
+
+<a {...rest} class:list={["btn", "btn-primary", { "btn-lg": size === "lg" }]}><slot /><span class="arrow">→</span></a>
+
+<style>
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		text-decoration: none;
+		font-weight: 600;
+		font-size: var(--text-sm);
+		padding: var(--space-3) var(--space-6);
+		border-radius: var(--radius-md);
+		/* Chỉ đổi màu khi hover (2026-09-20): không dịch chuyển, không đổi bóng.
+		   2026-09-22: `ease` thường + 0.35s thay cho --ease-smooth 0.25s, để tốc độ
+		   đổi màu rải đều cả quá trình, nhìn rõ là đang chuyển dần. */
+		transition: background 0.35s ease, color 0.35s ease;
+	}
+
+	.btn-lg {
+		padding: var(--space-4) var(--space-8);
+	}
+
+	.btn-primary {
+		background: var(--inverse-bg);
+		color: var(--inverse-ink);
+		box-shadow: var(--shadow-sm);
+	}
+
+	.btn-primary:hover {
+		background: var(--accent-strong);
+	}
+
+	/* Mũi tên trượt sang phải 12px khi hover (2026-09-22) - chỉ mũi tên di
+	   chuyển, nút giữ nguyên vị trí. */
+	.arrow {
+		display: inline-block;
+		margin-left: var(--space-2);
+		transition: transform 0.3s ease;
+	}
+
+	.btn:hover .arrow {
+		transform: translateX(12px);
+	}
+</style>

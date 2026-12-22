@@ -1,0 +1,275 @@
+---
+// Mở đầu trang chủ: tiêu đề gõ từng ký tự + khung minh hoạ + nút chính.
+import Button from "../../Button.astro";
+import HeroMockBrowser from "../../HeroMockBrowser.astro";
+import HeroMockResponsive from "../../HeroMockResponsive.astro";
+import { localePath, resolveLocale } from "../../../i18n/ui";
+
+const l = (p: string) => localePath(resolveLocale(Astro.currentLocale), p);
+
+// Hai phương án hero visual, đổi bằng đúng dòng này:
+//   "browser"    — phương án A: khung Safari 16:10, con trỏ inspect từng component
+//   "responsive" — phương án B: một khung morph qua lại mobile 375:812 ↔ desktop
+const heroVariant: "browser" | "responsive" = "responsive";
+
+// Tiêu đề hero được tách sẵn thành từng ký tự lúc build cho hiệu ứng "gõ ra":
+// tách theo grapheme để dấu tiếng Việt xếp tầng (ẩ, ệ) không bị vỡ thành hai
+// ký tự; mỗi từ bọc trong .wd để chỉ ngắt dòng ở khoảng trắng. `--i` là số thứ
+// tự ký tự trên toàn tiêu đề (quyết định độ trễ), `--n` là tổng số ký tự (mốc
+// cho lede/nút vào sau khi gõ xong).
+// Bốn dòng cố định (display: block) để điểm ngắt dòng ở desktop luôn như nhau —
+// không để "dễ" rơi lẻ xuống dòng cuối; màn hẹp vẫn tự ngắt thêm ở khoảng trắng.
+const titleLines = [
+  { text: "Thiết kế sản phẩm", accent: false },
+  { text: "doanh nghiệp", accent: false },
+  { text: "rõ ràng, đáng tin,", accent: true },
+  { text: "dễ mở rộng.", accent: true },
+];
+const segmenter = new Intl.Segmenter("vi", { granularity: "grapheme" });
+let charIndex = 0;
+const typedLines = titleLines.map((line) => ({
+  accent: line.accent,
+  words: line.text
+    .split(" ")
+    .map((word) => [...segmenter.segment(word)].map((s) => ({ ch: s.segment, i: charIndex++ }))),
+}));
+const titleCharCount = charIndex;
+---
+
+<!-- Bố cục hero dùng CSS Grid Areas (2026-09-21, tách .hero-actions khỏi
+     .hero-copy để đổi được THỨ TỰ trên mobile độc lập với desktop): desktop
+     giữ nguyên 2 cột (chữ+nút bên trái, minh hoạ bên phải, minh hoạ canh
+     giữa theo chiều dọc cả khối copy+actions); mobile xếp dọc theo thứ tự
+     copy → visual → actions, tức khung minh hoạ nằm GIỮA tiêu đề và hai nút
+     (yêu cầu "hiển thị trên 2 button") — xem area map trong <style>. -->
+<section class="hero" style={`--n: ${titleCharCount}`}>
+	<div class="hero-copy">
+		<!-- Tên + việc làm cho ai (thay chức danh: chức danh phục vụ nhà tuyển
+		     dụng — đối tượng phụ; khách doanh nghiệp cần biết "làm gì cho tôi").
+		     2026-09-20: đổi khung từ NGÀNH ("tài chính & vận hành") sang NỀN
+		     TẢNG ("mobile app và web responsive") — 7 case study đã trải rộng
+		     hơn một ngành (fintech, vận hành, EdTech, giáo dục), nên câu mở đầu
+		     không nên neo riêng vào tài chính/vận hành nữa. Người dùng dự định
+		     bổ sung 2-3 dự án ở lĩnh vực khác vào đây trong tương lai. -->
+		<p class="eyebrow" data-reveal>UX/UI Designer</p>
+		<h1 class="hero-title" data-reveal>
+			{
+				typedLines.map((line) => (
+					<span class:list={["line", { "accent-text": line.accent }]}>
+						{line.words.map((word, wi) => (
+							<>
+								<span class="wd">
+									{word.map((c) => (
+										<span class="c" style={`--i: ${c.i}`}>
+											{c.ch}
+										</span>
+									))}
+								</span>
+								{wi < line.words.length - 1 ? " " : null}
+							</>
+						))}
+					</span>
+				))
+			}
+		</h1>
+		<!-- Lede "15 năm..." chuyển sang trang Kinh nghiệm (dưới h1, 2026-09-18) -
+		     tránh trùng nội dung, hero trang chủ giữ ngắn gọn hơn. -->
+	</div>
+
+	<div class="hero-visual" aria-hidden="true">
+		<div class="hero-visual-inner" data-reveal>
+			{heroVariant === "browser" ? <HeroMockBrowser /> : <HeroMockResponsive />}
+		</div>
+	</div>
+
+	<div class="hero-actions" data-reveal>
+		<Button href={l("/du-an")}>Xem dự án</Button>
+	</div>
+</section>
+
+<style>
+	/* Grid areas (2026-09-21, xem ghi chú ở markup): desktop 2 cột — "copy" và
+	   "actions" cùng cột trái (xếp dọc), "visual" chiếm cả cột phải, canh giữa
+	   theo chiều cao của HAI hàng đó nhờ area trải trên 2 dòng. Mobile 1 cột,
+	   3 hàng theo đúng thứ tự copy → visual → actions. */
+	.hero {
+		position: relative;
+		display: grid;
+		grid-template-columns: 1.3fr 1fr;
+		grid-template-areas: "copy visual" "actions visual";
+		gap: var(--block-md) var(--block-md);
+		align-items: center;
+		padding-block: var(--block-sm) var(--block-lg);
+		/* --n/--type-* chuyển lên đây từ .hero-copy (2026-09-21): .hero-actions
+		   giờ là grid item RIÊNG (không còn nằm trong .hero-copy — xem ghi chú ở
+		   markup), nên mốc "gõ xong tiêu đề" phải đặt ở ancestor CHUNG của cả
+		   .hero-copy lẫn .hero-actions để cả hai cùng kế thừa được, thay vì chỉ
+		   .hero-copy tự dùng cho riêng nó như trước. */
+		--type-base: 140ms;
+		--type-step: 102ms;
+		--type-blur: 1.35s;
+		--type-end: calc(var(--type-base) + var(--n) * var(--type-step));
+	}
+
+	.hero-copy {
+		grid-area: copy;
+	}
+
+	.hero-visual {
+		grid-area: visual;
+		position: relative;
+	}
+
+	.hero-actions {
+		grid-area: actions;
+	}
+
+	@media (max-width: 900px) {
+		.hero {
+			grid-template-columns: 1fr;
+			grid-template-areas: "copy" "visual" "actions";
+			row-gap: var(--block-sm);
+		}
+
+		/* Khung minh hoạ trên mobile (2026-09-21, đổi kích thước theo yêu cầu mới:
+		   "width = width thiết bị - 40px, padding mỗi bên 20px" — lớn hơn bản
+		   trước đó clamp(160px,55vw,220px)). `width` CỐ ĐỊNH (không phải
+		   max-width) — grid item có margin inline auto sẽ KHÔNG stretch nữa
+		   (auto margin tắt stretch theo spec), nên nếu chỉ đặt max-width mà để
+		   width mặc định auto, item co về đúng kích thước NỘI DUNG tối thiểu của
+		   .mk (gần như rỗng vì .mk chỉ có aspect-ratio, không có kích thước nội
+		   tại) → co gần về 0 (đã gặp, đo được 2px — xem lịch sử). Đặt width
+		   tường minh bằng đúng công thức `calc(100vw - 40px)` loại bỏ phụ thuộc
+		   đó; `.mk` bên trong tự co theo vì không có width riêng (aspect-ratio:
+		   1/1.3 tính lại chiều cao). */
+		.hero-visual {
+			width: calc(100vw - 40px);
+			margin-inline: auto;
+		}
+	}
+
+	.eyebrow {
+		font-size: var(--text-sm);
+		font-weight: 600;
+		color: var(--accent-strong);
+		margin: 0 0 var(--space-4);
+	}
+
+	h1 {
+		font-size: var(--heading-display);
+		line-height: 1.08;
+		max-width: min(24ch, 100%);
+	}
+
+	/* ---- Tiêu đề: "gõ ra" + mờ → nét ----
+	   Từng ký tự hiện theo nhịp gõ (một ký tự mỗi --type-step); mỗi ký tự vào
+	   mờ 8px rồi nét dần trong --type-blur, nên mép trước của dòng luôn hơi mờ
+	   và sắc lại phía sau. Con trỏ (box-shadow bên phải ký tự, không đổi layout)
+	   bám theo ký tự vừa gõ: chạy ở slot của ký tự KẾ TIẾP, vì ở slot của chính
+	   nó ký tự còn gần như trong suốt nên con trỏ sẽ không thấy được.
+	   Tốc độ cố ý chậm (≈3× bản thử): người dùng chọn nhịp này (2026-09-17).
+	   Tiêu đề vẫn mang `data-reveal` để nhận `.is-visible`, nhưng tự nó không
+	   fade — chỉ các ký tự chạy. An toàn khi JS lỗi: không có `.js-reveal` thì
+	   mọi ký tự đứng nguyên, đọc được đầy đủ. */
+	.line {
+		display: block;
+	}
+
+	.wd {
+		white-space: nowrap;
+	}
+
+	.c {
+		display: inline-block;
+	}
+
+	:global(.js-reveal) .hero .hero-title[data-reveal] {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+
+	:global(.js-reveal) .hero .hero-title .c {
+		opacity: 0;
+		filter: blur(8px);
+		transform: translateY(0.12em);
+	}
+
+	/* Con trỏ dùng fill-mode `none`: chỉ tồn tại trong đúng slot của nó rồi
+	   trả về box-shadow mặc định (không có) — không phụ thuộc frame cuối, nên
+	   main thread có nghẽn cũng không để lại con trỏ kẹt. */
+	:global(.js-reveal) .hero .hero-title.is-visible .c {
+		animation:
+			type-in var(--type-blur) var(--ease-smooth) both,
+			type-caret var(--type-step) linear none;
+		animation-delay:
+			calc(var(--type-base) + var(--i) * var(--type-step)),
+			calc(var(--type-base) + (var(--i) + 1) * var(--type-step));
+	}
+
+	/* Opacity lên nhanh (đủ đục ở ~12% thời gian) để con trỏ thấy được; blur và
+	   độ dịch mới là phần tan chậm suốt --type-blur. */
+	@keyframes type-in {
+		0% {
+			opacity: 0;
+			filter: blur(8px);
+			transform: translateY(0.12em);
+		}
+		12% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 1;
+			filter: blur(0);
+			transform: none;
+		}
+	}
+
+	@keyframes type-caret {
+		from,
+		to {
+			box-shadow: 0.08em 0 0 var(--accent);
+		}
+	}
+
+	/* ---- Dàn nhịp xuất hiện: eyebrow → tiêu đề gõ xong → lede → nút ----
+	   Mặc định mọi [data-reveal] trong viewport đầu nổ cùng lúc; ở đây lede và nút
+	   chờ tiêu đề gõ hết rồi mới nối tiếp nhau. Khung thiết bị vào sớm
+	   để cột phải không trống trong lúc gõ. */
+	:global(.js-reveal) .hero .hero-actions[data-reveal] {
+		transition-delay: calc(var(--type-end) + 150ms);
+	}
+
+	:global(.js-reveal) .hero .hero-visual-inner[data-reveal] {
+		transition-delay: 320ms;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:global(.js-reveal) .hero .hero-title .c {
+			opacity: 1;
+			filter: none;
+			transform: none;
+			animation: none;
+		}
+
+		:global(.js-reveal) .hero .hero-actions[data-reveal] {
+			transition-delay: 0ms;
+		}
+	}
+
+	.accent-text {
+		color: var(--accent-strong);
+	}
+
+	/* Lede "15 năm..." đã chuyển sang trang Kinh nghiệm - hero ở đây giờ đi
+	   thẳng từ tiêu đề gõ chữ sang hai nút, không còn đoạn mô tả giữa. */
+	.hero-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-4);
+		/* Không còn margin-top riêng (2026-09-21): .hero-actions giờ là grid item
+		   ngang hàng với .hero-copy/.hero-visual, khoảng cách với khối phía trên
+		   đã do `gap` của .hero lo — thêm margin-top ở đây sẽ cộng dồn thành hở
+		   đôi. */
+	}
+</style>

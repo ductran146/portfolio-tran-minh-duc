@@ -250,11 +250,7 @@ const lines = [
 		display: block;
 		width: 100%;
 		height: auto;
-		filter: drop-shadow(0 14px 22px rgba(18, 24, 21, 0.14));
-	}
-
-	:global(html[data-theme="dark"]) .ps-layer img {
-		filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.18)) drop-shadow(0 0 36px rgba(255, 255, 255, 0.08));
+		filter: var(--drop-stack);
 	}
 
 	/* Đường nối dọc + chấm giao điểm — toạ độ đo từ ảnh (xem frontmatter). */
@@ -295,11 +291,11 @@ const lines = [
 	   gạch accent bên trái. ---- */
 	.ps-legend {
 		list-style: none;
-		margin: 1rem 0 0;
+		margin: var(--space-4) 0 0;
 		padding: 0;
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.35rem 1rem;
+		gap: var(--space-1) var(--space-4);
 	}
 
 	/* Luôn 2 cột (yêu cầu 2026-09-19 "để ngang, không để dọc"); nhãn dài có thể
@@ -321,11 +317,11 @@ const lines = [
 		position: relative;
 		display: flex;
 		align-items: baseline;
-		gap: 0.5rem;
+		gap: var(--space-2);
 		width: 100%;
 		box-sizing: border-box;
-		padding: 0.3rem 0 0.3rem 1rem;
-		font-size: 0.82rem;
+		padding: var(--space-1) 0 var(--space-1) var(--space-4);
+		font-size: var(--text-xs);
 		font-weight: 500;
 		line-height: 1.35;
 		color: var(--ink-secondary);
@@ -360,7 +356,7 @@ const lines = [
 
 	.ps-num {
 		color: var(--accent);
-		font-size: 0.75rem;
+		font-size: var(--text-xs);
 		font-weight: 600;
 		letter-spacing: 0.04em;
 	}

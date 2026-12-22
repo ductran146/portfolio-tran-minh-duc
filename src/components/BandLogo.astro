@@ -1,0 +1,101 @@
+---
+// Logo DT dạng nét + vệt sáng chạy theo nét, làm kết cấu nền cho mảng tối
+// (--band-bg). Khối cha cần position: relative; isolation: isolate; overflow: hidden.
+// Dữ liệu path và công thức vệt sáng: src/data/dt-glint.ts. Trang trí → aria-hidden.
+// Mỗi trang chỉ đặt MỘT lần (id trong <defs> là cố định).
+import { dtOutlinePaths, glintLayers } from "../data/dt-glint";
+---
+
+<svg class="band-logo" viewBox="0 0 377 434" aria-hidden="true" focusable="false">
+	<defs>
+		<linearGradient id="dt-edge" x1="0" y1="0" x2="1" y2="1">
+			<stop offset="0" stop-color="#ffffff" stop-opacity="0.03" />
+			<stop offset="0.45" stop-color="#ffffff" stop-opacity="0.32" />
+			<stop offset="0.55" stop-color="#5fc2a2" stop-opacity="0.9" />
+			<stop offset="1" stop-color="#ffffff" stop-opacity="0.03" />
+		</linearGradient>
+		<g id="dt-outline">
+			{dtOutlinePaths.map((d) => <path pathLength="1000" d={d} />)}
+		</g>
+	</defs>
+	<use href="#dt-outline" class="base" />
+	{
+		glintLayers.map((l) => (
+			<use
+				href="#dt-outline"
+				class="g"
+				style={`--s0: ${l.s0}px; --w: ${l.w}; --o: ${l.o}; --blur: ${l.blur}px; --c: ${l.accent ? "var(--accent)" : "var(--on-ink)"}; stroke-dasharray: ${l.len} ${1000 - l.len}`}
+			/>
+		))
+	}
+</svg>
+
+<style>
+	.band-logo {
+		position: absolute;
+		z-index: -1;
+		/* Neo theo cột nội dung, không theo mép viewport (2026-10-09): ≥1512px logo giữ cố định
+		   khoảng cách tới tâm cột (như ảnh chuẩn ở 1512px); dưới 1512px giữ -5% như cũ
+		   (max() chọn giá trị lớn hơn = logo không bị đẩy ra ngoài hơn trước). */
+		right: max(-5%, calc(50% - 831.6px));
+		top: 50%;
+		transform: translateY(-50%);
+		height: 92%;
+		max-height: 560px;
+		width: auto;
+		pointer-events: none;
+	}
+
+	/* Nét nền gần như ẩn; viền chỉ hiện nơi vệt sáng đi qua. */
+	.base {
+		fill: none;
+		stroke: url(#dt-edge);
+		stroke-width: 1;
+		opacity: 0.07;
+	}
+
+	/* Các lớp dash cùng tâm do glintLayers sinh ra, mỗi lớp nhận biến inline.
+	   Một vòng 8s, chỉ animate stroke-dashoffset. */
+	.g {
+		fill: none;
+		stroke: var(--c);
+		stroke-width: var(--w);
+		opacity: calc(var(--o) * 0.7);
+		filter: blur(var(--blur));
+		stroke-linecap: butt;
+		animation: dt-glint 8s linear infinite;
+	}
+
+	@keyframes dt-glint {
+		from {
+			stroke-dashoffset: var(--s0);
+		}
+		to {
+			stroke-dashoffset: calc(var(--s0) - 1000px);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.g {
+			animation: none;
+		}
+	}
+
+	@media (max-width: 900px) {
+		.band-logo {
+			right: -18%;
+			height: 46%;
+			max-height: 380px;
+		}
+	}
+
+	/* Logo nhỏ ở góc để chữ không đè lên. */
+	@media (max-width: 600px) {
+		.band-logo {
+			right: -30%;
+			height: 30%;
+			max-height: 260px;
+			opacity: 0.6;
+		}
+	}
+</style>

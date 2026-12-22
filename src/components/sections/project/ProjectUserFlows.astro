@@ -1,0 +1,328 @@
+---
+// Sơ đồ user flow: SVG inline (không phải <img>) để chữ/nét dùng được biến màu
+// của site → tự đổi theo theme sáng/tối. Nạp thô một lần lúc build.
+import { type CollectionEntry } from "astro:content";
+import Section from "../../Section.astro";
+import SectionTitle from "../../SectionTitle.astro";
+
+const diagramSvgs = import.meta.glob("../../../assets/diagrams/*.svg", {
+	query: "?raw",
+	import: "default",
+	eager: true,
+}) as Record<string, string>;
+
+interface Props {
+	flows: CollectionEntry<"projects">["data"]["userFlows"];
+}
+
+const { flows } = Astro.props;
+
+const userFlows = flows
+	.map((f) => ({ ...f, svg: diagramSvgs[`../../../assets/diagrams/${f.slug}.svg`] }))
+	.filter((f) => !!f.svg);
+// Hiện sẵn tối đa 3 sơ đồ; phần còn lại nằm trong <details> ("Xem thêm"), mở
+// được không cần JS. Thứ tự trong JSON = thứ tự ưu tiên.
+const FLOWS_VISIBLE = 3;
+const flowsShown = userFlows.slice(0, FLOWS_VISIBLE);
+const flowsMore = userFlows.slice(FLOWS_VISIBLE);
+---
+
+{userFlows.length > 0 && (
+	<Section>
+		<div class="userflow-head">
+			<SectionTitle gap="xs">Sơ đồ luồng người dùng</SectionTitle>
+		{/* Thanh anchor (2026-10-05): nhảy tới từng sơ đồ; sơ đồ trong "Xem thêm" thì script tự mở <details> trước khi cuộn. Không JS: link # vẫn chạy, trình duyệt tự mở <details> chứa đích fragment. */}
+		{userFlows.length > 1 && (
+			<nav class="userflow-nav" aria-label="Các sơ đồ luồng người dùng">
+				{userFlows.map((f) => (
+					<a href={`#flow-${f.slug}`}>{f.label ?? f.title}</a>
+				))}
+			</nav>
+		)}
+		</div>
+		<div class="userflow-list">
+			{flowsShown.map((f) => (
+				<figure class="userflow" id={`flow-${f.slug}`} data-reveal>
+					<figcaption>
+						<h3>{f.title}</h3>
+						{f.caption && <p>{f.caption}</p>}
+					</figcaption>
+					<!-- tabindex=0: vùng cuộn ngang trên màn hẹp phải focus được bằng bàn phím -->
+					<div class="userflow-canvas" tabindex="0" role="group" aria-label={f.title} set:html={f.svg} />
+				</figure>
+			))}
+		</div>
+		{flowsMore.length > 0 && (
+			<details class="userflow-more">
+				<summary>
+					<span class="more-open">Xem thêm {flowsMore.length} sơ đồ</span>
+					<span class="more-close">Thu gọn</span>
+					<span class="arrow" aria-hidden="true">↓</span>
+				</summary>
+				<div class="userflow-list">
+					{flowsMore.map((f) => (
+						<figure class="userflow" id={`flow-${f.slug}`}>
+							<figcaption>
+								<h3>{f.title}</h3>
+								{f.caption && <p>{f.caption}</p>}
+							</figcaption>
+							<div class="userflow-canvas" tabindex="0" role="group" aria-label={f.title} set:html={f.svg} />
+						</figure>
+					))}
+				</div>
+			</details>
+		)}
+	</Section>
+)}
+
+<script>
+	// Thanh anchor sơ đồ: bấm → mở <details> nếu đích nằm trong "Xem thêm", cuộn tới
+	// sơ đồ; scroll-spy tô mục đang xem. Chạy lại mỗi lần ClientRouter vào trang.
+	function initFlowNav() {
+		const nav = document.querySelector<HTMLElement>(".userflow-nav");
+		if (!nav || nav.dataset.bound) return;
+		nav.dataset.bound = "1";
+		const links = [...nav.querySelectorAll<HTMLAnchorElement>("a")];
+		const targets = links.map((a) => document.getElementById(a.hash.slice(1)));
+		const setCurrent = (i: number) => {
+			links.forEach((a, k) => (k === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+			// Giữ mục đang xem trong tầm nhìn của thanh khi thanh phải cuộn ngang (mobile).
+			const el = links[i];
+			if (el && nav.scrollWidth > nav.clientWidth) {
+				nav.scrollTo({ left: el.offsetLeft - (nav.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
+			}
+		};
+		const reveal = (el: HTMLElement | null) => {
+			const det = el?.closest("details");
+			if (det && !det.open) det.open = true;
+		};
+		links.forEach((a, i) => {
+			a.addEventListener("click", (e) => {
+				const el = targets[i];
+				if (!el) return;
+				e.preventDefault();
+				reveal(el);
+				el.scrollIntoView({ block: "start" });
+				history.replaceState(null, "", a.hash);
+				setCurrent(i);
+			});
+		});
+		// Vào trang với #flow-… nằm trong "Xem thêm" → mở sẵn.
+		if (location.hash.startsWith("#flow-")) reveal(document.getElementById(location.hash.slice(1)));
+		if ("IntersectionObserver" in window) {
+			const seen = new Map<Element, boolean>();
+			const io = new IntersectionObserver(
+				(entries) => {
+					entries.forEach((en) => seen.set(en.target, en.isIntersecting));
+					const first = targets.findIndex((t) => t && seen.get(t));
+					if (first >= 0) setCurrent(first);
+				},
+				{ rootMargin: "-25% 0px -55% 0px" },
+			);
+			targets.forEach((t) => t && io.observe(t));
+		}
+		setCurrent(0);
+
+		// Thanh ghim: đo chiều cao để scroll-margin của sơ đồ chừa đủ chỗ, và bật viền dưới khi đang ghim.
+		const head = nav.closest<HTMLElement>(".userflow-head");
+		if (head) {
+			const section = head.parentElement as HTMLElement;
+			const measure = () => section.style.setProperty("--uf-head-h", `${head.offsetHeight}px`);
+			measure();
+			if ("ResizeObserver" in window) new ResizeObserver(measure).observe(head);
+			const headerH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 72;
+			let tick = false;
+			const onScroll = () => {
+				if (tick) return;
+				tick = true;
+				requestAnimationFrame(() => {
+					tick = false;
+					const r = head.getBoundingClientRect();
+					head.classList.toggle("is-stuck", r.top <= headerH() + 1 && section.getBoundingClientRect().bottom > r.height + headerH());
+				});
+			};
+			window.addEventListener("scroll", onScroll, { passive: true });
+			onScroll();
+		}
+	}
+	document.addEventListener("astro:page-load", initFlowNav);
+	initFlowNav();
+</script>
+
+<style>
+	/* Mũi tên trượt sang phải 12px khi hover (đồng bộ với mọi link/nút có
+	   mũi tên khác trên site - xem ArrowLink.astro). */
+	.site-link .arrow {
+		display: inline-block;
+		margin-left: var(--space-2);
+		transition: transform 0.3s ease;
+	}
+
+	.site-link:hover .arrow {
+		transform: translateX(12px);
+	}
+
+	.userflow-list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--block-sm);
+	}
+
+	.userflow {
+		margin: 0;
+		/* Chừa chỗ header sticky khi cuộn tới anchor. */
+		scroll-margin-top: calc(var(--header-h) + var(--uf-head-h, 6.5rem) + 1rem);
+	}
+
+	/* Thanh anchor: pill cùng ngôn ngữ với bộ chuyển VI | EN của header (viền
+	   hairline, bo tròn, nền surface); mục đang xem tô accent-tint như tag.
+	   Màn hẹp: cuộn ngang trong chính thanh, ẩn thanh cuộn. */
+	/* Tiêu đề + thanh anchor ghim ngay dưới header (sticky) suốt khu vực sơ đồ; hết
+	   <section> là tự nhả (containing block = section). Nền đặc để sơ đồ cuộn dưới
+	   không lộ chữ; viền dưới chỉ hiện khi đang ghim (.is-stuck, script đặt). */
+	.userflow-head {
+		position: sticky;
+		top: var(--header-h);
+		z-index: 10;
+		padding-block: var(--space-3);
+		background: var(--bg);
+		border-bottom: 1px solid transparent;
+		transition: border-color 0.25s var(--ease-smooth);
+	}
+
+	.userflow-head.is-stuck {
+		border-bottom-color: var(--border);
+	}
+
+	.userflow-head .userflow-nav {
+		margin-bottom: 0;
+	}
+
+	.userflow-list {
+		margin-top: var(--space-6);
+	}
+
+	.userflow-nav {
+		display: flex;
+		gap: var(--space-1);
+		width: fit-content;
+		max-width: 100%;
+		padding: var(--space-1);
+		margin: 0 0 var(--space-6);
+		overflow-x: auto;
+		scrollbar-width: none;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-pill);
+		background: var(--surface);
+	}
+
+	@media (max-width: 720px) {
+		.userflow-head {
+			padding-block: var(--space-2);
+		}
+
+		.userflow-head :global(h2) {
+			font-size: var(--text-md);
+			margin-bottom: var(--space-2);
+		}
+	}
+
+	.userflow-nav::-webkit-scrollbar {
+		display: none;
+	}
+
+	.userflow-nav a {
+		flex: none;
+		padding: var(--space-2) var(--space-4);
+		border-radius: var(--radius-pill);
+		text-decoration: none;
+		white-space: nowrap;
+		font-size: var(--text-sm);
+		font-weight: 600;
+		color: var(--ink-secondary);
+		transition: color 0.25s var(--ease-smooth), background 0.25s var(--ease-smooth);
+	}
+
+	.userflow-nav a:hover {
+		color: var(--ink);
+	}
+
+	.userflow-nav a[aria-current="true"] {
+		background: var(--accent-tint);
+		color: var(--accent-strong);
+	}
+
+	/* "Xem thêm": <details> gốc, nút là <summary> kiểu nút ghost của site. Khi mở,
+	   summary đứng CUỐI danh sách (flex column-reverse) để "Thu gọn" nằm sát
+	   sơ đồ cuối thay vì bắt người dùng cuộn ngược lên. */
+	.userflow-more {
+		display: flex;
+		flex-direction: column-reverse;
+		gap: var(--block-sm);
+		margin-top: var(--block-sm);
+	}
+
+	.userflow-more summary {
+		align-self: flex-start;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		padding: var(--space-3) var(--space-6);
+		border-radius: var(--radius-md);
+		background: var(--bg-soft);
+		color: var(--ink);
+		font-weight: 600;
+		font-size: var(--text-sm);
+		cursor: pointer;
+		list-style: none;
+		transition: background 0.35s ease, color 0.35s ease;
+	}
+
+	.userflow-more summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.userflow-more summary:hover {
+		background: var(--accent-tint);
+		color: var(--accent-strong);
+	}
+
+	.userflow-more summary .arrow {
+		transition: transform 0.3s ease;
+	}
+
+	.userflow-more[open] summary .arrow {
+		transform: rotate(180deg);
+	}
+
+	.userflow-more .more-close,
+	.userflow-more[open] .more-open {
+		display: none;
+	}
+
+	.userflow-more[open] .more-close {
+		display: inline;
+	}
+
+	.userflow h3 {
+		font-size: var(--text-md);
+		margin-bottom: var(--space-1);
+	}
+
+	.userflow figcaption p {
+		margin: 0 0 var(--space-4);
+		max-width: var(--measure);
+		color: var(--ink-secondary);
+	}
+
+	.userflow figcaption h3 {
+		margin-bottom: var(--space-2);
+	}
+
+	.userflow-canvas {
+		overflow-x: auto;
+		border-radius: var(--radius-lg);
+		background: var(--bg-soft);
+		margin-top: var(--space-4);
+	}
+</style>

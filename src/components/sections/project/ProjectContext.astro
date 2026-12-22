@@ -1,0 +1,69 @@
+---
+// Bối cảnh dự án + nhân vật minh hoạ.
+import Section from "../../Section.astro";
+import SectionTitle from "../../SectionTitle.astro";
+import { withBase } from "../../../i18n/ui";
+
+interface Props {
+	context: string;
+}
+
+const { context } = Astro.props;
+---
+
+<Section class="context-section" data-reveal>
+	<div class="context-copy">
+		<SectionTitle>Bối cảnh</SectionTitle>
+		<p>{context}</p>
+	</div>
+	<div class="context-character" aria-hidden="true">
+		<img
+			src={withBase("/images/project-context-character-seated-left-watch-3d.png")}
+			alt=""
+			width="1254"
+			height="1254"
+			loading="lazy"
+			decoding="async"
+		/>
+	</div>
+</Section>
+
+<style>
+	/* Nhân vật minh hoạ bên phải nội dung Bối cảnh (2026-09-24) - hai cột:
+	   .context-copy giữ nguyên bề rộng đọc thoải mái (--measure, không đổi
+	   theo bề rộng ảnh), .context-character neo bên phải, chiều cao cố
+	   định ~260px (ảnh vuông 1254×1254, width tự suy ra theo tỉ lệ). Ẩn
+	   hẳn dưới 900px (cùng breakpoint với .hero) - cùng cách xử lý nhân vật
+	   minh hoạ trang trí khác trên site (ví dụ .cta-character), tránh chật
+	   chội trên màn hẹp thay vì cố nhồi cả hai cột. */
+	.context-section {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--card-pad);
+	}
+
+	.context-copy {
+		max-width: var(--measure);
+	}
+
+	.context-character {
+		flex: none;
+	}
+
+	.context-character img {
+		display: block;
+		height: 260px;
+		width: auto;
+	}
+
+	@media (max-width: 900px) {
+		.context-character {
+			display: none;
+		}
+	}
+
+	.context-section p {
+		color: var(--ink-secondary);
+	}
+</style>

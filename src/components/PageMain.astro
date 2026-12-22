@@ -1,0 +1,30 @@
+---
+// Khung <main> của mọi trang: cột nội dung --page-max, lề --gutter.
+interface Props {
+	/** centered: nội dung canh giữa theo chiều dọc, vừa một màn hình (trang Liên hệ) */
+	layout?: "flow" | "centered";
+}
+
+const { layout = "flow" } = Astro.props;
+---
+
+<main class:list={["page-main", layout]}><slot /></main>
+
+<style>
+	.page-main {
+		max-width: var(--page-max);
+		margin-inline: auto;
+	}
+
+	.flow {
+		padding: var(--block-sm) var(--gutter) var(--block-lg);
+	}
+
+	.centered {
+		min-height: calc(100dvh - var(--header-h));
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		padding: var(--card-pad) var(--gutter);
+	}
+</style>

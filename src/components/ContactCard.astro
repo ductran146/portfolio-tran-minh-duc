@@ -1,0 +1,89 @@
+---
+// Thẻ một kênh liên hệ. Có href thì cả thẻ là link, không có thì chỉ hiển thị.
+interface Props {
+	label: string;
+	value: string;
+	href?: string;
+	/** Kênh chính: nền đảo màu, chiếm trọn hàng, có mũi tên */
+	primary?: boolean;
+}
+
+const { label, value, href, primary = false } = Astro.props;
+const Root = href ? "a" : "div";
+const external = href?.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {};
+---
+
+<Root class:list={["contact-card", { "contact-card-primary": primary }]} href={href} {...external} data-reveal>
+	<span class="label">{label}</span>
+	<span class="value">{value}</span>
+	{primary && <span class="arrow">→</span>}
+</Root>
+
+<style>
+	.contact-card {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		padding: var(--space-6) var(--space-6);
+		border-radius: var(--radius-lg);
+		background: var(--surface);
+		box-shadow: var(--shadow-sm);
+		text-decoration: none;
+		color: var(--ink);
+		position: relative;
+		transition: box-shadow 0.3s var(--ease-smooth), transform 0.3s var(--ease-smooth);
+	}
+
+	a.contact-card:hover {
+		box-shadow: var(--shadow-md);
+		transform: translateY(-3px);
+	}
+
+	.contact-card-primary {
+		grid-column: span 2;
+		background: var(--inverse-bg);
+		color: var(--inverse-ink);
+		padding: var(--space-6) var(--space-8);
+	}
+
+	.contact-card-primary .label {
+		color: var(--inverse-ink-secondary);
+	}
+
+	.contact-card-primary .value {
+		font-size: var(--text-md);
+	}
+
+	.label {
+		font-size: var(--text-xs);
+		font-weight: 600;
+		color: var(--ink-faint);
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+	}
+
+	.value {
+		font-family: var(--display);
+		font-size: var(--text-md);
+		font-weight: 400;
+	}
+
+	.arrow {
+		position: absolute;
+		top: 1.75rem;
+		right: 2rem;
+		font-size: var(--text-md);
+		transition: transform 0.3s ease;
+	}
+
+	/* Mũi tên trượt sang phải 12px khi hover (2026-09-22). */
+	a.contact-card:hover .arrow {
+		transform: translateX(12px);
+	}
+
+	@media (max-width: 640px) {
+		.contact-card-primary {
+			grid-column: span 1;
+		}
+	}
+</style>

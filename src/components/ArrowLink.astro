@@ -1,0 +1,56 @@
+---
+// Link phụ có mũi tên trượt khi hover. Hành động chính dùng Button.
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"a"> {
+	href: string;
+	/** text: chữ màu accent · soft: nút nền nhạt */
+	variant?: "text" | "soft";
+}
+
+const { variant = "text", class: className, ...rest } = Astro.props;
+---
+
+<a {...rest} class:list={["arrow-link", variant, className]}><slot /><span class="arrow">→</span></a>
+
+<style>
+	.arrow-link {
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.text {
+		display: inline-block;
+		margin-top: var(--space-6);
+		color: var(--accent-strong);
+	}
+
+	.text:hover {
+		text-decoration: underline;
+	}
+
+	.soft {
+		display: inline-flex;
+		align-items: center;
+		font-size: var(--text-sm);
+		color: var(--ink);
+		background: var(--bg-soft);
+		padding: var(--space-3) var(--space-6);
+		border-radius: var(--radius-md);
+		transition: background 0.35s ease;
+	}
+
+	.soft:hover {
+		background: var(--accent-tint);
+	}
+
+	.arrow {
+		display: inline-block;
+		margin-left: var(--space-2);
+		transition: transform 0.3s ease;
+	}
+
+	.arrow-link:hover .arrow {
+		transform: translateX(12px);
+	}
+</style>

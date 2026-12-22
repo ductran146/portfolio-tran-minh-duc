@@ -1,0 +1,31 @@
+---
+// Tiêu đề h2 của một section. Section.astro tự dùng khi có prop `title`; gọi
+// trực tiếp khi tiêu đề nằm trong bố cục riêng (hai cột, thanh ghim...).
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"h2"> {
+	gap?: "xs" | "sm" | "lg";
+}
+
+const { gap = "sm", class: className, ...rest } = Astro.props;
+---
+
+<h2 {...rest} class:list={["section-title", `gap-${gap}`, className]}><slot /></h2>
+
+<style>
+	.section-title {
+		font-size: var(--text-lg);
+	}
+
+	.gap-xs {
+		margin-bottom: var(--space-3);
+	}
+
+	.gap-sm {
+		margin-bottom: var(--space-4);
+	}
+
+	.gap-lg {
+		margin-bottom: var(--space-8);
+	}
+</style>
